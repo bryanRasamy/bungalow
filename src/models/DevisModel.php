@@ -20,6 +20,10 @@ class DevisModel
     private const SAISON_HAUTE = 150;
     private const SAISON_MOYENNE = 120;
     private const SAISON_BASSE = 100;
+    private const COEFFICIENT_SEMAINE = 100;
+    private const COEFFICIENT_WEEK_END = 120;
+    private const DIVISEUR_PRIX_NUIT = 10000;
+    private const MOITIE_DIVISEUR_PRIX_NUIT = 5000;
 
     private PDO $db;
 
@@ -64,6 +68,23 @@ class DevisModel
         }
 
         return self::SAISON_BASSE;
+    }
+
+    public function prixNuit(array $bungalow, string $nuit): int
+    {
+        $jourSemaine = (int) Dates::lire($nuit)->format('N');
+        $coefficientWeekEnd = self::COEFFICIENT_SEMAINE;
+
+        if ($jourSemaine === 5 || $jourSemaine === 6) {
+            $coefficientWeekEnd = self::COEFFICIENT_WEEK_END;
+        }
+
+        $prix = $bungalow['prix_base'] * $this->saison($nuit) * $coefficientWeekEnd;
+
+        return intdiv(
+            $prix + self::MOITIE_DIVISEUR_PRIX_NUIT,
+            self::DIVISEUR_PRIX_NUIT
+        );
     }
 
     private function datesInexistantes(array $dates): array
