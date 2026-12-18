@@ -18,7 +18,7 @@
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | | | |
+| 1 | `55eb793` | Requête `compterConflits` juste (`<` et `>`, `CONFIRMEE`, fermetures, id ignoré) : 8 cas de l'énoncé vérifiés. Mais `DevisController` refait le contrôle des dates de R1 avec son propre message et ne passe pas par `validerDemande` : la règle est écrite deux fois, et R2 doit être contrôlée seulement si la demande est valide (section 2.4). Messages de commit « test » et « verification » à remplacer par la tâche | |
 | 2 | | | |
 | 3 | | | |
 
