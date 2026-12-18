@@ -17,10 +17,10 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 
 | Classe | Rôle |
 |---|---|
-| `controllers/DevisController` | `POST /devis` : lit la demande, cherche le bungalow, appelle `DevisModel` puis, si la demande est valide, `ReservationModel::compterConflits` ; affiche les refus ou le résultat |
+| `controllers/DevisController` | `POST /devis` : lit la demande et cherche le bungalow ; contrôle la demande (`validerDemande`, R1, R3, R4) ; si elle est valide, contrôle le séjour minimal (R7) et la disponibilité (R2), affichés ensemble ; sinon compte les séjours terminés et affiche le devis calculé par `DevisModel::calculer` |
 | `models/BungalowModel` | table `bungalow` : `getAll`, `getById` |
 | `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer ; `compterSejoursTermines` compte les séjours terminés d'un client par son courriel (R9) |
-| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 ; `remiseDuree` donne le pourcentage de remise de longue durée (R8) ; `contientHauteSaison` dit si au moins une nuit est en haute saison ; `remiseFidelite` donne le pourcentage de fidélité, 0 en haute saison (R9) ; `choisirRemise` garde la plus forte des deux et calcule son montant (R10) ; `taxe` calcule la taxe de séjour (R11) ; `acompte` calcule l'acompte versé en ligne (R12) |
+| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 ; `remiseDuree` donne le pourcentage de remise de longue durée (R8) ; `contientHauteSaison` dit si au moins une nuit est en haute saison ; `remiseFidelite` donne le pourcentage de fidélité, 0 en haute saison (R9) ; `choisirRemise` garde la plus forte des deux et calcule son montant (R10) ; `taxe` calcule la taxe de séjour (R11) ; `acompte` calcule l'acompte versé en ligne (R12) ; `calculer` assemble le devis : prix de chaque nuit, sous-total, remise, net, taxe, total, acompte, détail nuit par nuit |
 
 ## Cas limites repérés (au moins 5)
 

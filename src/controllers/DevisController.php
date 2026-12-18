@@ -14,6 +14,7 @@ class DevisController
     public function calculer(): void
     {
         $demande = demande();
+        $jour = jourDuFormulaire();
         $db = Base::ouvrir();
         $bungalowModel = (new BungalowModel($db));
 
@@ -25,7 +26,7 @@ class DevisController
         }
 
         $devisModel = new DevisModel($db);
-        $erreurs = $devisModel->validerDemande($demande, $bungalow, jourDuFormulaire());
+        $erreurs = $devisModel->validerDemande($demande, $bungalow, $jour);
 
         if ($erreurs) {
             page(['saisie' => $demande, 'resultat' => ['erreurs' => $erreurs]]);
@@ -46,6 +47,9 @@ class DevisController
             return;
         }
 
-        page(['saisie' => $demande, 'message' => ['type' => 'ok', 'texte' => 'Demande acceptable.']]);
+        $sejoursTermines = $reservationModel->compterSejoursTermines($demande['email'], $jour);
+        $resultat = $devisModel->calculer($demande, $bungalow, $jour, $sejoursTermines);
+
+        page(['saisie' => $demande, 'resultat' => $resultat]);
     }
 }

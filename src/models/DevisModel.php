@@ -264,4 +264,53 @@ class DevisModel
 
         return min($milliers * self::ARRONDI_ACOMPTE, $net);
     }
+
+    public function calculer(array $demande, array $bungalow, string $jour, int $sejoursTermines): array
+    {
+        $nuits = Dates::nuits($demande['arrivee'], $demande['depart']);
+        $detail = $this->detailNuits($bungalow, $nuits);
+        $devis = ['nuits' => count($nuits), 'sousTotal' => array_sum(array_column($detail, 1))];
+        $devis['remise'] = $this->choisirRemise($devis['sousTotal'], $nuits, $sejoursTermines);
+        $devis['net'] = $devis['sousTotal'] - $devis['remise']['montant'];
+        $devis['taxe'] = $this->taxe($demande, $nuits);
+        $devis['acompte'] = $this->acompte($devis['net'], $demande, $jour);
+
+        return [
+            'lignes' => $this->lignesDevis($bungalow, $devis),
+            'detail' => $detail,
+            'reservable' => true,
+            'montants' => ['net' => $devis['net'], 'taxe' => $devis['taxe'], 'acompte' => $devis['acompte']],
+        ];
+    }
+
+    private function detailNuits(array $bungalow, array $nuits): array
+    {
+        $detail = [];
+        foreach ($nuits as $nuit) {
+            $detail[] = [$nuit, $this->prixNuit($bungalow, $nuit)];
+        }
+        return $detail;
+    }
+
+    private function lignesDevis(array $bungalow, array $devis): array
+    {
+        return [
+            ['Bungalow', $bungalow['nom']],
+            ['Nombre de nuits', (string) $devis['nuits']],
+            ['Sous-total des nuits', $devis['sousTotal']],
+            $this->ligneRemise($devis['remise']),
+            ['Net (après remise, hors taxe)', $devis['net']],
+            ['Taxe de séjour (payée sur place)', $devis['taxe']],
+            ['Total', $devis['net'] + $devis['taxe']],
+            ['Acompte à verser en ligne', $devis['acompte']],
+        ];
+    }
+
+    private function ligneRemise(array $remise): array
+    {
+        if ($remise['type'] === 'aucune') {
+            return ['Remise', 'aucune'];
+        }
+        return ['Remise ' . $remise['type'] . ' ' . $remise['pourcentage'] . ' %', -$remise['montant']];
+    }
 }
