@@ -17,8 +17,9 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 
 | Classe | Rôle |
 |---|---|
-| `controllers/DevisController` | `POST /devis` : lit la demande, appelle `DevisModel`, affiche les refus ou le résultat |
-| `models/DevisModel` | règles du devis ; `validerDates` (R1) |
+| `controllers/DevisController` | `POST /devis` : lit la demande, cherche le bungalow, appelle `DevisModel`, affiche les refus ou le résultat |
+| `models/BungalowModel` | table `bungalow` : `getById` |
+| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates) et R3 (capacité) |
 
 ## Cas limites repérés (au moins 5)
 
@@ -28,7 +29,11 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | 2 | R1 | Arrivée le jour même | Acceptée : seule une arrivée **avant** la date du jour est refusée (`<`, pas `<=`) | Arrivée 2026-12-18, date du jour 2026-12-18 : « Demande acceptable » |
 | 3 | R1 | Date du jour (simulation) invalide | Refusée comme les autres dates : sans elle, « dans le passé » n'a pas de sens | `curl` avec `jour=2026-13-01` : refus |
 | 4 | R1 | Date invalide et autre erreur ensemble | Seuls les refus de dates s'affichent (section 2.4) | 30 février -> 4 mars : un seul refus |
-| 5 | R1 | Fausse date écrite directement dans la base | CHECK `arrivee IS date(arrivee, '+0 days')` : `'+0 days'` force le recalcul (le 30 février devient le 2 mars), `IS` refuse aussi `NULL` (`2027-2-5`, `abc`) | `INSERT` à la main de `2027-02-30`, `2027-2-5 → 2027-2-9`, `abc` : refusés |
+| 5 | R1 | Fausse date écrite directement dans la base | CHECK `arrivee IS date(arrivee, '+0 days')` : `'+0 days'` force le recalcul (le 30 février devient le 2 mars), `IS` refuse aussi `NULL` (`2027-2-5`, `abc`) | `INSERT` à la main de `2027-02-30`, `2027-2-5 -> 2027-2-9`, `abc` : refusés |
+| 6 | R3 | Un seul enfant | Il occupe une place entière : `intdiv(enfants + 1, 2)` arrondit au-dessus sans nombre à virgule | Vanille 3 adultes + 1 enfant : accepté (4 places) ; Ylang 2 + 1 : refus (3 places) |
+| 7 | R3 | Nombre d'enfants négatif envoyé à la main | Refusé : `enfants=-2` aurait retiré une place et fait « tenir » trop de monde | `curl` Vanille 2 / -2 : refus |
+| 8 | Section 2.4 | Numéro de bungalow inexistant | Refus « Bungalow inconnu. » seul : sans bungalow, ni capacité ni disponibilité ne se contrôlent | `curl` avec `id_bungalow=9` : refus |
+| 9 | R1, R3 | Arrivée dans le passé et capacité dépassée ensemble | Les deux refus s'affichent (section 2.4) ; une date invalide reste seule | Ylang 10 -> 12 décembre 2026, 2 / 1 : deux refus |
 
 ## Table de décision de l'annulation
 

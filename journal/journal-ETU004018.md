@@ -8,7 +8,8 @@
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 1 | 18/12 12h20 | 1 | Validation des dates (R1), route `POST /devis` |  | 30 février -> 4 mars : refus ; 10 -> 10 février : refus ; Ylang 10 → 12 décembre 2026 : refus (passé) ; arrivée le jour même : accepté | CHECK de la base : `date(x)` acceptait le 30 février (ajout de `'+0 days'`), et `=` laissait passer `2027-2-5` (remplacé par `IS`) |
+| 1 | 18/12 12h20 | 1 | Validation des dates (R1), route `POST /devis` | `869f1fb` | 30 février -> 4 mars : refus ; 10 -> 10 février : refus ; Ylang 10 -> 12 décembre 2026 : refus (passé) ; arrivée le jour même : accepté | CHECK de la base : `date(x)` acceptait le 30 février (ajout de `'+0 days'`), et `=` laissait passer `2027-2-5` (remplacé par `IS`) |
+| 2 | 18/12 13h10 | 1 | Contrôle de capacité (R3), bungalow inconnu |  | Ylang 2 / 1 : refus ; Vanille 2 / 4 : accepté ; Vanille 2 / 5 : refus ; bungalow 9 : refus | `validerDates` remplacée par `validerDemande` pour afficher R1 et R3 ensemble ; enfants négatifs refusés |
 
 ## Relectures croisées
 
