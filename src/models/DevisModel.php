@@ -24,6 +24,7 @@ class DevisModel
     private const COEFFICIENT_WEEK_END = 120;
     private const DIVISEUR_PRIX_NUIT = 10000;
     private const MOITIE_DIVISEUR_PRIX_NUIT = 5000;
+    private const REMISES_DUREE = [14 => 15, 7 => 10];
 
     private PDO $db;
 
@@ -174,5 +175,15 @@ class DevisModel
         }
         
         return [];
+    }
+
+    public function remiseDuree(int $nuits): int
+    {
+        foreach (self::REMISES_DUREE as $minimum => $pourcentage) {
+            if ($nuits >= $minimum) {
+                return $pourcentage;
+            }
+        }
+        return 0;
     }
 }
