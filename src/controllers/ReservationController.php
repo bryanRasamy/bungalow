@@ -52,6 +52,8 @@ class ReservationController
 
         $acompte = number_format($montants['acompte'], 0, ',', ' ');
         page(['message' => ['type' => 'ok', 'texte' => 'Réservation n° ' . $id . ' enregistrée : acompte de ' . $acompte . ' Ar versé.']]);
+    }
+
     public function annuler(string $id): void
     {
         $jour = jourDuFormulaire();

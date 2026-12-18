@@ -10,7 +10,6 @@
 | 1 | Validation de la demande (R1, R3, R4) | Disponibilité (R2) |
 | 2 | Remises, taxe, acompte (R8 à R12) | Saisons, week-end, séjour minimal (R5 à R7) |
 | 3 | Réservation sûre (R9, R15) | Annulation (R13, R14) |
-| 3 | |  Annulation (R13, R14 )|
 
 ## Architecture choisie
 
@@ -19,12 +18,11 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | Classe | Rôle |
 |---|---|
 | `controllers/DevisController` | `POST /devis` : lit la demande et cherche le bungalow ; contrôle la demande (`validerDemande`, R1, R3, R4) ; si elle est valide, contrôle le séjour minimal (R7) et la disponibilité (R2), affichés ensemble ; sinon compte les séjours terminés et affiche le devis calculé par `DevisModel::calculer` |
-| `controllers/ReservationController` | `POST /reserver` : refait tous les contrôles et le calcul du devis, puis appelle `ReservationModel::reserver` ; affiche le numéro de la réservation et l'acompte versé, ou les refus |
+| `controllers/ReservationController` | `POST /reserver` : refait tous les contrôles et le calcul du devis, puis appelle `ReservationModel::reserver` ; affiche le numéro de la réservation et l'acompte versé, ou les refus. `POST /annuler/@id` : récupère la date du jour, appelle `ReservationModel::annuler` et affiche le refus ou les montants R13/R14 |
 | `models/BungalowModel` | table `bungalow` : `getAll`, `getById` |
-| `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer ; `compterSejoursTermines` compte les séjours terminés d'un client par son courriel (R9) ; `validerClient` exige un nom et un courriel valide pour réserver ; `reserver` vérifie la disponibilité et enregistre dans une seule transaction `BEGIN IMMEDIATE` (R15) ; `save` insère la réservation |
+| `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer ; `compterSejoursTermines` compte les séjours terminés d'un client par son courriel (R9) ; `validerClient` exige un nom et un courriel valide pour réserver ; `reserver` vérifie la disponibilité et enregistre dans une seule transaction `BEGIN IMMEDIATE` (R15) ; `save` insère la réservation ; `getById` lit une réservation ; `calculerPenalite` donne la pénalité, le remboursement et le reste dû selon les jours avant l'arrivée et la saison de la nuit d'arrivée (R13, R14) ; `annuler` refuse les cas interdits puis passe la réservation en `ANNULEE` (suppression logique) |
 | `concurrence.php` | Preuve de concurrence : deux connexions sur une base de test ; sans verrou, double réservation ; avec `reserver`, la seconde demande est refusée |
 | `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 ; `remiseDuree` donne le pourcentage de remise de longue durée (R8) ; `contientHauteSaison` dit si au moins une nuit est en haute saison ; `remiseFidelite` donne le pourcentage de fidélité, 0 en haute saison (R9) ; `choisirRemise` garde la plus forte des deux et calcule son montant (R10) ; `taxe` calcule la taxe de séjour (R11) ; `acompte` calcule l'acompte versé en ligne (R12) ; `calculer` assemble le devis : prix de chaque nuit, sous-total, remise, net, taxe, total, acompte, détail nuit par nuit |
-| `controllers/ReservationController` | `POST /annuler/@id` : récupère la date du jour, appelle `ReservationModel::annuler` et affiche le refus ou les montants R13/R14 |
 
 ## Cas limites repérés (au moins 5)
 
@@ -61,9 +59,9 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | 29 | R15 | Exception pendant la réservation (erreur SQL, base verrouillée) | `ROLLBACK` dans le `catch`, puis l'exception est relancée : la transaction est toujours fermée. `BEGIN IMMEDIATE` est avant le `try` : s'il échoue, aucune transaction n'est ouverte, donc rien à annuler | `concurrence.php` (b) : le client 2 reçoit « database is locked », puis réussit à rappeler `reserver` sans transaction restée ouverte |
 | 30 | R15 | Même séjour réservé deux fois de suite | Le second est refusé : la disponibilité est revérifiée dans la transaction, pas reprise du devis | Vanille 4 → 7 février réservé, puis redemandé : « pas disponible » |
 | 31 | R15 | Réservation sans nom ou avec un courriel invalide | Refusée : sans courriel, on ne retrouve pas le client ni ses séjours (R9) ; le devis, lui, reste possible pour un client inconnu | `curl` avec `nom_client` vide et `email=pas-un-courriel` : refus |
-| 29 | R13 | Annulation hors haute saison 14, 7 et 2 jours avant | Les bornes incluses donnent 0 %, 30 %, 70 % puis 100 % : `>=` doit être utilisé du palier le plus élevé au plus bas | Rakoto : 27 décembre 0 %, 3 janvier 30 %, 5 janvier 70 % |
-| 30 | R14 | Même arrivée en haute saison | Les seuils sont doublés : 28, 14 et 4 jours avant | Vanille : 13 juillet 0 %, 28 juillet 70 %, 7 août 100 % |
-| 31 | R13 | Annulation à la date du départ ou après | Refus : on ne calcule aucune pénalité lorsque la réservation est déjà terminée | Annulation au départ : refus |
+| 32 | R13 | Annulation hors haute saison 14, 7 et 2 jours avant | Les bornes incluses donnent 0 %, 30 %, 70 % puis 100 % : `>=` doit être utilisé du palier le plus élevé au plus bas | Rakoto : 27 décembre 0 %, 3 janvier 30 %, 5 janvier 70 % |
+| 33 | R14 | Même arrivée en haute saison | Les seuils sont doublés : 28, 14 et 4 jours avant | Vanille : 13 juillet 0 %, 28 juillet 70 %, 7 août 100 % |
+| 34 | R13 | Annulation à la date du départ ou après | Refus : on ne calcule aucune pénalité lorsque la réservation est déjà terminée | Annulation au départ : refus |
 
 ## Table de décision de l'annulation
 
@@ -92,8 +90,11 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 3. « Non applicable » (R9) : la remise de fidélité n'existe pas pour ce séjour, quelles que soient les autres remises. Dans l'exemple E, une nuit est en haute saison, donc la fidélité vaut 0 % alors que Faly a 5 séjours terminés ; même sans aucune autre remise, il ne l'aurait pas. « Non cumulable » (R10) : la remise de fidélité **existe** (8 % pour Faly dans l'exemple C), mais on ne garde qu'une seule remise, la plus forte. La longue durée (10 %) l'emporte, la fidélité est écartée. Si la remise de durée n'existait pas, c'est la fidélité qui s'appliquerait.
 
 4. La taxe n'est comptée que sur les 7 premières nuits du séjour (R11). Dans l'exemple F, il y a 2 adultes et 14 nuits, mais seulement 7 nuits taxées : 2 × 7 × 2 000 = 28 000 Ar. Les 7 nuits suivantes ne paient pas de taxe, et les enfants n'en paient jamais.
-5. 
-6. 
+
+5. Le 14 juillet est en saison moyenne, donc les seuils ordinaires s'appliquent : 13 jours avant l'arrivée correspond au palier de 7 à 13 jours et à une pénalité de 30 %. Le 15 juillet est en haute saison, où les seuils sont doublés : 13 jours avant correspond au palier de 4 à 13 jours et à une pénalité de 70 %. Seule la nuit d'arrivée détermine la saison.
+
+6. Il faut conserver l'historique des réservations annulées. Avec `DELETE`, on perdrait notamment le montant de la pénalité et du remboursement, ainsi que la date d'annulation. La ligne conservée avec le statut `ANNULEE` permet de garder une trace de l'opération.
+
 7. Séquence qui produit une double réservation, avec deux clients sur la même période :
 
    | Instant | Client 1 | Client 2 |

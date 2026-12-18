@@ -24,6 +24,7 @@
 | 14 | 15h36 | Claude | Écrire la réservation sûre (R15), `concurrence.php` | Gardée | Refus d'une réservation sans nom ni courriel valide ajouté | `concurrence.php` lancé : double réservation sans verrou, refus avec ; 12 essais `curl` sur `POST /reserver` | `139a771` |
 
 
+
 ## Bilan personnel (trois à cinq lignes)
 
 

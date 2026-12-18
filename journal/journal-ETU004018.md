@@ -28,7 +28,7 @@
 |---|---|---|---|
 | 1 | `55eb793` | Requête `compterConflits` juste (`<` et `>`, `CONFIRMEE`, fermetures, id ignoré) : 8 cas de l'énoncé vérifiés. Mais `DevisController` refait le contrôle des dates de R1 avec son propre message et ne passe pas par `validerDemande` : la règle est écrite deux fois, et R2 doit être contrôlée seulement si la demande est valide (section 2.4). Messages de commit « test » et « verification » à remplacer par la tâche | `111e107` |
 | 2 | `5e4ccd7` | Aucune | |
-| 3 | | | |
+| 3 | `9c998db` | R13 et R14 justes : essais de l'énoncé et 37 cas aux bornes vérifiés (seuils doublés en haute saison, seule la nuit d'arrivée compte, arrivée dépassée : 100 %). Mais `SAISON_HAUTE` et `CENT` sont recopiés dans `ReservationModel` alors qu'ils existent dans `DevisModel` (règle écrite deux fois) ; les seuils de haute saison sont recopiés au lieu d'être calculés « × 2 » comme le dit R14 ; les montants du message d'annulation ne sont pas formatés (« 136800 Ar ») | |
 
 ## Étiquettes de fin de niveau posées par moi
 

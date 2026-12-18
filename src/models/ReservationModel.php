@@ -119,6 +119,8 @@ class ReservationModel
         ]);
 
         return (int) $this->db->lastInsertId();
+    }
+
     public function getById(int $id): ?array
     {
         $stmt = $this->db->prepare('SELECT * FROM reservation WHERE id = :id');
