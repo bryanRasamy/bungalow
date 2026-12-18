@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\controllers\DevisController;
+use Bungalows\controllers\DisponibiliteController;
 use Bungalows\controllers\ReservationController;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -60,5 +61,8 @@ Flight::route('POST /devis', [$devis, 'calculer']);
 $reservation = new ReservationController();
 Flight::route('POST /reserver', [$reservation, 'reserver']);
 Flight::route('POST /annuler/@id:[0-9]+', [$reservation, 'annuler']);
+
+$disponibilite = new DisponibiliteController();
+Flight::route('POST /prochaine-arrivee', [$disponibilite, 'chercher']);
 
 Flight::start();

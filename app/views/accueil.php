@@ -2,6 +2,7 @@
 $e = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $ar = fn ($n) => number_format((int) $n, 0, ',', ' ') . ' Ar';
 $s = $saisie;
+$r = $recherche ?? [];
 ?><!doctype html>
 <html lang="fr">
 <head>
@@ -55,6 +56,23 @@ $s = $saisie;
     <label>Adultes <input type="number" name="adultes" min="0" value="<?= $e($s['adultes'] ?? 2) ?>"></label>
     <label>Enfants (moins de 12 ans) <input type="number" name="enfants" min="0" value="<?= $e($s['enfants'] ?? 0) ?>"></label>
     <label>&nbsp;<button type="submit">Calculer le devis</button></label>
+  </form>
+</section>
+
+<section>
+  <h2>Prochaine arrivée libre</h2>
+  <form method="post" action="/prochaine-arrivee" class="grille">
+    <label>Bungalow
+      <select name="id_bungalow">
+        <?php foreach ($bungalows as $b): ?>
+          <option value="<?= $e($b['id']) ?>" <?= ((int) ($r['id_bungalow'] ?? 1) === (int) $b['id']) ? 'selected' : '' ?>><?= $e($b['nom']) ?></option>
+        <?php endforeach; ?>
+      </select>
+    </label>
+    <label>Nombre de nuits <input type="number" name="nuits" min="1" value="<?= $e($r['nuits'] ?? 3) ?>"></label>
+    <label>À partir du <input type="date" name="debut" value="<?= $e($r['debut'] ?? $jour) ?>"></label>
+    <input type="hidden" name="jour" value="<?= $e($jour) ?>">
+    <label>&nbsp;<button type="submit">Chercher</button></label>
   </form>
 </section>
 

@@ -19,6 +19,7 @@
 | 9 | 18/12 15h15 | 2 | Acompte (R12) : 30 % du net arrondi au millier supérieur, net entier si arrivée dans moins de 7 jours | `213a137` | A 184 000 ; B 360 000 ; E 405 000 (déjà rond) ; F 944 000 ; G 2 340 000 (net entier, arrivée dans 3 jours) ; H 519 000 ; 7 jours pile : 30 % | Un seul arrondi, directement au millier, pour éviter un double arrondi ; plafond au net |
 | 10 | 18/12 15h20 | 2 | Assemblage du devis complet dans `POST /devis` (nuits, sous-total, remise, net, taxe, total, acompte, détail nuit par nuit) | `daa0d99` | Exemples A à H de l'énoncé dans la page : tous les montants conformes ; séjour minimal 24 -> 27 décembre et 14 -> 16 juillet : refus, 20 -> 23 décembre : accepté | Montants regroupés dans un tableau `$devis` au lieu de 7 arguments |
 | 11 | 18/12 15h39 | 3 | Réservation sûre (R15) : route `POST /reserver`, transaction `BEGIN IMMEDIATE`, `concurrence.php`, réponse à la question 7 | `139a771` | Réservation Vanille 4 -> 7 février : n° 11, acompte 184 000 ; seconde demande : refus ; Vanille 10 -> 15 août : net 1 458 000, taxe 20 000, versé 438 000 ; `concurrence.php` : 2 réservations sans verrou, 1 avec | `BEGIN IMMEDIATE` avec `exec`, pas `beginTransaction()` ; nom et courriel obligatoires pour réserver |
+| 12 | 18/12 16h20 | Bonus | Bonus A : prochaine arrivée libre (bloc dans la page, route `POST /prochaine-arrivee`) |  | Ylang 3 nuits dès le 8 janvier : 16 janvier ; Vanille 5 nuits dès le 27 février : 8 mars (après la fermeture) ; Baobab 7 nuits dès le 1er février : 9 février ; bungalow fermé plus d'un an : aucune ; 936 recherches identiques à l'essai jour par jour | Seules la date de début et les fins d'occupation sont testées |
 
 ## Relectures croisées
 
@@ -36,4 +37,4 @@
 |---|---|---|
 | 1 | `niveau-1` | aa4b839 |
 | 2 | `niveau-2` | 6343521 |
-| 3 | `niveau-3` | |
+| 3 | `niveau-3` | 94c88e8 |
