@@ -12,7 +12,7 @@
 | 2 | 18/12 13h10 | 1 | Contrôle de capacité (R3), bungalow inconnu | `432012e` | Ylang 2 / 1 : refus ; Vanille 2 / 4 : accepté ; Vanille 2 / 5 : refus ; bungalow 9 : refus | `validerDates` remplacée par `validerDemande` pour afficher R1 et R3 ensemble ; enfants négatifs refusés |
 | 3 | 18/12 13h25 | 1 | Durée maximale et adulte obligatoire (R4) | `e49c177` | 10 février -> 13 mars : refus (31 nuits) ; 10 février -> 12 mars : accepté (30) ; Vanille 0 / 1 : refus ; Ylang 0 / 6 sur 31 nuits : trois refus ensemble | `>= 30` et `== 0` prévus au départ, corrigés en `> 30` et `< 1` |
 | 4 | 18/12 13h58 | 1 | Correction de la fusion dans `dev` : `DevisController` appelle `validerDemande` puis `compterConflits` (R2) | `111e107` | 15 essais du niveau 1 de l'énoncé : tous conformes ; Ylang 14 -> 16 janvier 2 / 1 : seul le refus de capacité | La fusion avait collé les deux versions de `DevisController` et `BungalowModel` (erreurs PHP) |
-| 5 | 18/12 14h20 | 2 | Remise de longue durée (R8) : pourcentage selon le nombre de nuits | | 6 nuits : 0 % ; 7 : 10 % ; 13 : 10 % ; 14 : 15 % ; 30 : 15 % | Seulement le pourcentage : le montant et le choix entre les remises viendront avec R10 |
+| 5 | 18/12 14h20 | 2 | Remise de longue durée (R8) : pourcentage selon le nombre de nuits | `f9d4f43` | 6 nuits : 0 % ; 7 : 10 % ; 13 : 10 % ; 14 : 15 % ; 30 : 15 % | Seulement le pourcentage : le montant et le choix entre les remises viendront avec R10 |
 
 ## Relectures croisées
 
@@ -28,6 +28,6 @@
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
+| 1 | `niveau-1` | aa4b839 |
 | 2 | `niveau-2` | |
 | 3 | `niveau-3` | |
