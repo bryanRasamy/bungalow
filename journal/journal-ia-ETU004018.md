@@ -14,7 +14,8 @@
 | 4 | 12h55 | Claude | Explication de R3 (places, enfants comptés pour une demi-place, arrondi au-dessus) | Gardée (explication) | Aucune | Tableau des places de 0 à 5 enfants refait à la main | `432012e` |
 | 5 | 13h05 | Claude | Écrire le contrôle de capacité (R3) et le refus du bungalow inconnu | Gardée | Refus d'un nombre d'enfants négatif ajouté | 12 essais avec `curl` : exemples R3 de l'énoncé, bungalow 9, enfants -2, essais de R1 | `432012e` |
 | 6 | 13h20 | Claude | Avis sur mon idée pour R4 : contrôle dans le contrôleur avec `nuits >= 30` et `adultes == 0`, puis écriture du code | Gardée | Mon idée de départ abandonnée : contrôles dans `DevisModel` (réutilisés par la réservation), `> 30` car 30 nuits sont permises, `< 1` car `-1` passait avec `== 0` | 10 février -> 12 mars (30 nuits) : accepté ; `curl` adultes=-1 : refus | `e49c177` |
-| 7 | 13h55 | Claude | Réparer la fusion de `dev` et brancher la disponibilité (R2) après `validerDemande` | Gardée | `BungalowModel` de Hasina gardé (avec `getAll`) ; lignes en double retirées de `NOTES.md` | `php -l` sur tous les fichiers ; 15 essais du niveau 1 de l'énoncé |  |
+| 7 | 13h55 | Claude | Réparer la fusion de `dev` et brancher la disponibilité (R2) après `validerDemande` | Gardée | `BungalowModel` de Hasina gardé (avec `getAll`) ; lignes en double retirées de `NOTES.md` | `php -l` sur tous les fichiers ; 15 essais du niveau 1 de l'énoncé | `111e107` |
+| 8 | 14h15 | Claude | Écrire la remise de longue durée (R8) et convenir des noms des méthodes du niveau 2 avec mon binôme | Gardée | Paliers dans une constante `REMISES_DUREE`, du plus grand au plus petit ; pas d'affichage provisoire dans la page avant R10 | Script de test sur 10 nombres de nuits, dont les bornes 6, 7, 13 et 14 |  |
 
 ## Bilan personnel (trois à cinq lignes)
 

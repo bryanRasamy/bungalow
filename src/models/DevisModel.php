@@ -17,6 +17,7 @@ class DevisModel
     private const ENFANTS_PAR_PLACE = 2;
     private const NUITS_MAX = 30;
     private const ADULTES_MIN = 1;
+    private const REMISES_DUREE = [14 => 15, 7 => 10];
 
     private PDO $db;
 
@@ -104,5 +105,15 @@ class DevisModel
         }
         
         return [];
+    }
+
+    public function remiseDuree(int $nuits): int
+    {
+        foreach (self::REMISES_DUREE as $minimum => $pourcentage) {
+            if ($nuits >= $minimum) {
+                return $pourcentage;
+            }
+        }
+        return 0;
     }
 }
