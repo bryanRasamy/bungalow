@@ -26,5 +26,10 @@ class BungalowModel
         $bungalow = $stmt->fetch();
 
         return $bungalow === false ? null : $bungalow;
+    public function getById(int $id): ?array
+    {
+        $stmt = $this->db->prepare('SELECT * FROM bungalow WHERE id = ?');
+        $stmt->execute([$id]);
+        return $stmt->fetch() ?: null;
     }
 }

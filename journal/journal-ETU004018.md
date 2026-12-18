@@ -1,0 +1,31 @@
+# Journal de bord individuel
+
+**Nom et prénom :** RASAMIARAMANANA Herilalaina Roddy Bryan
+**Numéro étudiant :** ETU004018
+**Binôme avec :** RAJERISON Hasinirina (ETU003962)
+
+## Journal
+
+| N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
+|---|---|---|---|---|---|---|
+| 1 | 18/12 12h20 | 1 | Validation des dates (R1), route `POST /devis` | `869f1fb` | 30 février -> 4 mars : refus ; 10 -> 10 février : refus ; Ylang 10 -> 12 décembre 2026 : refus (passé) ; arrivée le jour même : accepté | CHECK de la base : `date(x)` acceptait le 30 février (ajout de `'+0 days'`), et `=` laissait passer `2027-2-5` (remplacé par `IS`) |
+| 2 | 18/12 13h10 | 1 | Contrôle de capacité (R3), bungalow inconnu | `432012e` | Ylang 2 / 1 : refus ; Vanille 2 / 4 : accepté ; Vanille 2 / 5 : refus ; bungalow 9 : refus | `validerDates` remplacée par `validerDemande` pour afficher R1 et R3 ensemble ; enfants négatifs refusés |
+| 3 | 18/12 13h25 | 1 | Durée maximale et adulte obligatoire (R4) | `e49c177` | 10 février -> 13 mars : refus (31 nuits) ; 10 février -> 12 mars : accepté (30) ; Vanille 0 / 1 : refus ; Ylang 0 / 6 sur 31 nuits : trois refus ensemble | `>= 30` et `== 0` prévus au départ, corrigés en `> 30` et `< 1` |
+
+## Relectures croisées
+
+À la fin de chaque niveau, relisez le code de votre binôme et notez ici une remarque.
+
+| Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
+|---|---|---|---|
+| 1 | `55eb793` | Requête `compterConflits` juste (`<` et `>`, `CONFIRMEE`, fermetures, id ignoré) : 8 cas de l'énoncé vérifiés. Mais `DevisController` refait le contrôle des dates de R1 avec son propre message et ne passe pas par `validerDemande` : la règle est écrite deux fois, et R2 doit être contrôlée seulement si la demande est valide (section 2.4). Messages de commit « test » et « verification » à remplacer par la tâche | |
+| 2 | | | |
+| 3 | | | |
+
+## Étiquettes de fin de niveau posées par moi
+
+| Niveau | Étiquette Git | Hash |
+|---|---|---|
+| 1 | `niveau-1` | |
+| 2 | `niveau-2` | |
+| 3 | `niveau-3` | |

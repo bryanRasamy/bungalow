@@ -15,6 +15,8 @@ CREATE TABLE fermeture (
     debut       TEXT NOT NULL,
     fin         TEXT NOT NULL,
     motif       TEXT,
+    CHECK (debut IS date(debut, '+0 days')),
+    CHECK (fin IS date(fin, '+0 days')),
     CHECK (fin > debut)
 );
 
@@ -35,6 +37,8 @@ CREATE TABLE reservation (
     remboursement INTEGER,                   -- renseigné à l'annulation
     cree_le       TEXT    NOT NULL,
     annulee_le    TEXT,
+    CHECK (arrivee IS date(arrivee, '+0 days')),
+    CHECK (depart IS date(depart, '+0 days')),
     CHECK (depart > arrivee)
 );
 CREATE INDEX idx_reservation_bungalow ON reservation(id_bungalow, arrivee, depart);
