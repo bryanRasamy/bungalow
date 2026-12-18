@@ -16,6 +16,7 @@
 | 6 | 13h20 | Claude | Avis sur mon idée pour R4 : contrôle dans le contrôleur avec `nuits >= 30` et `adultes == 0`, puis écriture du code | Gardée | Mon idée de départ abandonnée : contrôles dans `DevisModel` (réutilisés par la réservation), `> 30` car 30 nuits sont permises, `< 1` car `-1` passait avec `== 0` | 10 février -> 12 mars (30 nuits) : accepté ; `curl` adultes=-1 : refus | `e49c177` |
 | 7 | 13h55 | Claude | Réparer la fusion de `dev` et brancher la disponibilité (R2) après `validerDemande` | Gardée | `BungalowModel` de Hasina gardé (avec `getAll`) ; lignes en double retirées de `NOTES.md` | `php -l` sur tous les fichiers ; 15 essais du niveau 1 de l'énoncé | `111e107` |
 | 8 | 14h15 | Claude | Écrire la remise de longue durée (R8) et convenir des noms des méthodes du niveau 2 avec mon binôme | Gardée | Paliers dans une constante `REMISES_DUREE`, du plus grand au plus petit ; pas d'affichage provisoire dans la page avant R10 | Script de test sur 10 nombres de nuits, dont les bornes 6, 7, 13 et 14 | `f9d4f43` |
+| 9 | 14h45 | Claude | Écrire la remise de fidélité (R9) et le comptage des séjours terminés | Modifiée | Prévu avec un booléen « haute saison » en argument ; `saison()` étant disponible, `remiseFidelite` reçoit directement les nuits | Script de test : 24 cas, dont les exemples C, D, D2, E, le courriel en majuscules et un séjour annulé |  |
 
 ## Bilan personnel (trois à cinq lignes)
 

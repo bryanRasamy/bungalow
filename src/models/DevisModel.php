@@ -25,6 +25,7 @@ class DevisModel
     private const DIVISEUR_PRIX_NUIT = 10000;
     private const MOITIE_DIVISEUR_PRIX_NUIT = 5000;
     private const REMISES_DUREE = [14 => 15, 7 => 10];
+    private const REMISES_FIDELITE = [5 => 8, 2 => 5];
 
     private PDO $db;
 
@@ -181,6 +182,29 @@ class DevisModel
     {
         foreach (self::REMISES_DUREE as $minimum => $pourcentage) {
             if ($nuits >= $minimum) {
+                return $pourcentage;
+            }
+        }
+        return 0;
+    }
+
+    public function contientHauteSaison(array $nuits): bool
+    {
+        foreach ($nuits as $nuit) {
+            if ($this->saison($nuit) === self::SAISON_HAUTE) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function remiseFidelite(int $sejoursTermines, array $nuits): int
+    {
+        if ($this->contientHauteSaison($nuits)) {
+            return 0;
+        }
+        foreach (self::REMISES_FIDELITE as $minimum => $pourcentage) {
+            if ($sejoursTermines >= $minimum) {
                 return $pourcentage;
             }
         }
