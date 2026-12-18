@@ -27,6 +27,8 @@ class DevisModel
     private const REMISES_DUREE = [14 => 15, 7 => 10];
     private const REMISES_FIDELITE = [5 => 8, 2 => 5];
     private const CENT = 100;
+    private const TAXE_PAR_ADULTE = 2000;
+    private const NUITS_TAXEES_MAX = 7;
 
     private PDO $db;
 
@@ -240,5 +242,12 @@ class DevisModel
     private function appliquerPourcentage(int $montant, int $pourcentage): int
     {
         return intdiv($montant * $pourcentage + intdiv(self::CENT, 2), self::CENT);
+    }
+
+    public function taxe(array $demande, array $nuits): int
+    {
+        $nuitsTaxees = min(count($nuits), self::NUITS_TAXEES_MAX);
+
+        return self::TAXE_PAR_ADULTE * $demande['adultes'] * $nuitsTaxees;
     }
 }

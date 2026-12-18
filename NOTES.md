@@ -20,7 +20,7 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | `controllers/DevisController` | `POST /devis` : lit la demande, cherche le bungalow, appelle `DevisModel` puis, si la demande est valide, `ReservationModel::compterConflits` ; affiche les refus ou le résultat |
 | `models/BungalowModel` | table `bungalow` : `getAll`, `getById` |
 | `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer ; `compterSejoursTermines` compte les séjours terminés d'un client par son courriel (R9) |
-| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 ; `remiseDuree` donne le pourcentage de remise de longue durée (R8) ; `contientHauteSaison` dit si au moins une nuit est en haute saison ; `remiseFidelite` donne le pourcentage de fidélité, 0 en haute saison (R9) ; `choisirRemise` garde la plus forte des deux et calcule son montant (R10) |
+| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 ; `remiseDuree` donne le pourcentage de remise de longue durée (R8) ; `contientHauteSaison` dit si au moins une nuit est en haute saison ; `remiseFidelite` donne le pourcentage de fidélité, 0 en haute saison (R9) ; `choisirRemise` garde la plus forte des deux et calcule son montant (R10) ; `taxe` calcule la taxe de séjour (R11) |
 
 ## Cas limites repérés (au moins 5)
 
@@ -49,6 +49,8 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | 21 | R9 | Séjour terminé mais annulé | Ne compte pas : seules les réservations `CONFIRMEE` sont comptées | Un séjour de Rakoto passé en `ANNULEE` sur une base de test : 1 séjour au lieu de 2 |
 | 22 | R10 | Remises de durée et de fidélité au même pourcentage | La longue durée est retenue (`durée >= fidélité`). Avec les taux actuels l'égalité n'arrive jamais, mais le choix est dans `retenirRemise` pour le jour où un taux change | `retenirRemise(8, 8)` : longue durée 8 % |
 | 23 | R10 | Remise qui tombe sur un demi | Arrondi le plus proche, 0,5 vers le haut, en entiers : `intdiv(sous_total × pourcentage + 50, 100)` | 5 % de 1 010 (50,5) : 51 ; de 1 005 (50,25) : 50 |
+| 24 | R11 | Séjour de plus de 7 nuits | Seules les 7 premières nuits sont taxées : `min(nuits, 7)` | Exemples F (14 nuits) et G (10 nuits) : 28 000 ; 8 nuits pour 1 adulte : 14 000 |
+| 25 | R11 | Enfants dans le séjour | La taxe ne dépend que des adultes, et aucune remise ne s'y applique | Exemple D (3 adultes + 1 enfant, 5 nuits) : 30 000 ; exemple H (2 + 2, 6 nuits) : 24 000 |
 
 ## Table de décision de l'annulation
 
@@ -58,8 +60,22 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 
 ## Réponses aux questions
 
-1. 
-2. 
+1. Tableau de chevauchement :
+
+   | Période 1 | Période 2 | Chevauchement ? |
+   |---|---|---|
+   | 10 → 14 janvier | 14 → 16 janvier | Non : la période 1 n'a pas la nuit du 14, la période 2 commence par elle |
+   | 10 → 14 janvier | 13 → 15 janvier | Oui : la nuit du 13 est commune |
+   | 10 → 20 janvier | 12 → 13 janvier | Oui : la période 2 est entièrement dans la période 1 |
+   | 10 → 12 janvier | 10 → 12 janvier | Oui : mêmes nuits |
+
+   Condition unique : `arrivée1 < départ2` et `arrivée2 < départ1`. Chaque séjour doit commencer avant la fin de l'autre. Les comparaisons sont strictes (`<`), car le jour du départ n'est pas une nuit : avec `<=`, le premier cas serait refusé à tort. C'est la condition de `ReservationModel::compterConflits`, écrite `arrivee < :depart AND depart > :arrivee`.
+
+2. Le jour du départ n'est pas une nuit : le client qui part libère le bungalow le matin, et le suivant peut s'y installer l'après-midi. Refuser cette arrivée ferait perdre une nuit de location à chaque changement de client. Exemple : Rakoto quitte Ylang le 14 janvier à 10 h, Rasoa y arrive le 14 janvier à 14 h, après le ménage ; leurs séjours (10 -> 14 et 14 -> 16) n'ont aucune nuit en commun.
+
+3. « Non applicable » (R9) : la remise de fidélité n'existe pas pour ce séjour, quelles que soient les autres remises. Dans l'exemple E, une nuit est en haute saison, donc la fidélité vaut 0 % alors que Faly a 5 séjours terminés ; même sans aucune autre remise, il ne l'aurait pas. « Non cumulable » (R10) : la remise de fidélité **existe** (8 % pour Faly dans l'exemple C), mais on ne garde qu'une seule remise, la plus forte. La longue durée (10 %) l'emporte, la fidélité est écartée. Si la remise de durée n'existait pas, c'est la fidélité qui s'appliquerait.
+
+4. La taxe n'est comptée que sur les 7 premières nuits du séjour (R11). Dans l'exemple F, il y a 2 adultes et 14 nuits, mais seulement 7 nuits taxées : 2 × 7 × 2 000 = 28 000 Ar. Les 7 nuits suivantes ne paient pas de taxe, et les enfants n'en paient jamais.
 
 ## Bogue le plus instructif
 
