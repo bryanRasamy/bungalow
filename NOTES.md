@@ -9,7 +9,7 @@
 |---|---|---|
 | 1 | Validation de la demande (R1, R3, R4) | Disponibilité (R2) |
 | 2 | Remises, taxe, acompte (R8 à R12) | Saisons, week-end, séjour minimal (R5 à R7) |
-| 3 | | |
+| 3 | |  Annulation (R13, R14 )|
 
 ## Architecture choisie
 
@@ -21,6 +21,7 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | `models/BungalowModel` | table `bungalow` : `getAll`, `getById` |
 | `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer ; `compterSejoursTermines` compte les séjours terminés d'un client par son courriel (R9) |
 | `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 ; `remiseDuree` donne le pourcentage de remise de longue durée (R8) ; `contientHauteSaison` dit si au moins une nuit est en haute saison ; `remiseFidelite` donne le pourcentage de fidélité, 0 en haute saison (R9) ; `choisirRemise` garde la plus forte des deux et calcule son montant (R10) ; `taxe` calcule la taxe de séjour (R11) ; `acompte` calcule l'acompte versé en ligne (R12) ; `calculer` assemble le devis : prix de chaque nuit, sous-total, remise, net, taxe, total, acompte, détail nuit par nuit |
+| `controllers/ReservationController` | `POST /annuler/@id` : récupère la date du jour, appelle `ReservationModel::annuler` et affiche le refus ou les montants R13/R14 |
 
 ## Cas limites repérés (au moins 5)
 
@@ -54,12 +55,18 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | 26 | R12 | Arrivée dans 7 jours pile | 30 % du net : « moins de 7 jours » ne comprend pas 7 ; le net entier est exigé à partir de 6 jours (et le jour même) | Arrivée le 25 décembre, date du jour 18 décembre : 184 000 sur 612 000 ; le 24 : 612 000 |
 | 27 | R12 | 30 % du net qui n'est pas un nombre entier | Un seul arrondi, directement au millier supérieur : `intdiv(net × 30 + 99 999, 100 000) × 1 000` ; un montant déjà rond ne bouge pas | Net 3 333 (999,9) : 1 000 ; net 3 334 (1 000,2) : 2 000 ; exemple E (405 000 pile) : 405 000 |
 | 28 | R12 | Petit net dont 30 % arrondi au millier dépasse le net | Acompte plafonné au net avec `min` | Net 500 : acompte 500 au lieu de 1 000 |
+| 29 | R13 | Annulation hors haute saison 14, 7 et 2 jours avant | Les bornes incluses donnent 0 %, 30 %, 70 % puis 100 % : `>=` doit être utilisé du palier le plus élevé au plus bas | Rakoto : 27 décembre 0 %, 3 janvier 30 %, 5 janvier 70 % |
+| 30 | R14 | Même arrivée en haute saison | Les seuils sont doublés : 28, 14 et 4 jours avant | Vanille : 13 juillet 0 %, 28 juillet 70 %, 7 août 100 % |
+| 31 | R13 | Annulation à la date du départ ou après | Refus : on ne calcule aucune pénalité lorsque la réservation est déjà terminée | Annulation au départ : refus |
 
 ## Table de décision de l'annulation
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
 |---|---|---|
-| | | |
+| 14 ou plus | 0 % | 28 ou plus : 0 % |
+| 7 à 13 | 30 % | 14 à 27 : 30 % |
+| 2 à 6 | 70 % | 4 à 13 : 70 % |
+| 0 ou 1, ou arrivée dépassée | 100 % | 0 à 3 : 100 % |
 
 ## Réponses aux questions
 

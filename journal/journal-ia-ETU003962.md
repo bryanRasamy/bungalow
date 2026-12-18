@@ -20,8 +20,8 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 |---|---|---|---|---|---|---|---|
 | 1 | 14h15 | Copilot SDK dans VS Code, modèle à compléter | Implémenter le coefficient saisonnier R5 dans `DevisModel` | Gardée | Code retenu sans modification personnelle signalée | 13 tests des périodes et bornes R5 réussis | `66dedee` |
 | 2 | 14h20 | Copilot SDK dans VS Code, modèle à compléter | Calculer le prix d’une nuit avec saison et majoration week-end pour R6 | Gardée | Code retenu sans modification personnelle signalée | 20 tests R5/R6 réussis, dont l’arrondi entier | `ac92b8a` |
-| 3 | 14h28 | Copilot SDK dans VS Code, modèle à compléter | Contrôler le séjour minimal selon les nuits de Noël/Nouvel An et de haute saison (R7) | Gardée | Règle ajoutée au modèle et appelée lors du devis | 7 cas du modèle et 4 vérifications de `/devis` réussis | |
-| 4 | | | | | | | |
+| 3 | 14h28 | Copilot SDK dans VS Code, modèle à compléter | Contrôler le séjour minimal selon les nuits de Noël/Nouvel An et de haute saison (R7) | Gardée | Règle ajoutée au modèle et appelée lors du devis | 7 cas du modèle et 4 vérifications de `/devis` réussis | `5e4ccd7` |
+| 4 | 15h39 | Copilot SDK dans VS Code, modèle à compléter | Implémenter l'annulation R13/R14 avec pénalité, remboursement et reste dû | Gardée | Logique ajoutée au modèle et route courte ajoutée | 6 montants R13/R14, 5 cas SQL/route et syntaxe PHP vérifiés | |
 
 ## Bilan personnel (trois à cinq lignes)
 
