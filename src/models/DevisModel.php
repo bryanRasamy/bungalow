@@ -17,6 +17,13 @@ class DevisModel
     private const ENFANTS_PAR_PLACE = 2;
     private const NUITS_MAX = 30;
     private const ADULTES_MIN = 1;
+    private const SAISON_HAUTE = 150;
+    private const SAISON_MOYENNE = 120;
+    private const SAISON_BASSE = 100;
+    private const COEFFICIENT_SEMAINE = 100;
+    private const COEFFICIENT_WEEK_END = 120;
+    private const DIVISEUR_PRIX_NUIT = 10000;
+    private const MOITIE_DIVISEUR_PRIX_NUIT = 5000;
     private const REMISES_DUREE = [14 => 15, 7 => 10];
 
     private PDO $db;
@@ -40,6 +47,69 @@ class DevisModel
             $this->validerAdultes($demande),
             $this->validerCapacite($demande, $bungalow)
         );
+    }
+
+    public function saison(string $nuit): int
+    {
+        $jour = Dates::lire($nuit)->format('m-d');
+
+        if (
+            ($jour >= '07-15' && $jour <= '09-15')
+            || $jour >= '12-15'
+            || $jour <= '01-05'
+        ) {
+            return self::SAISON_HAUTE;
+        }
+
+        if (
+            ($jour >= '05-01' && $jour <= '07-14')
+            || ($jour >= '09-16' && $jour <= '11-30')
+        ) {
+            return self::SAISON_MOYENNE;
+        }
+
+        return self::SAISON_BASSE;
+    }
+
+    public function prixNuit(array $bungalow, string $nuit): int
+    {
+        $jourSemaine = (int) Dates::lire($nuit)->format('N');
+        $coefficientWeekEnd = self::COEFFICIENT_SEMAINE;
+
+        if ($jourSemaine === 5 || $jourSemaine === 6) {
+            $coefficientWeekEnd = self::COEFFICIENT_WEEK_END;
+        }
+
+        $prix = $bungalow['prix_base'] * $this->saison($nuit) * $coefficientWeekEnd;
+
+        return intdiv(
+            $prix + self::MOITIE_DIVISEUR_PRIX_NUIT,
+            self::DIVISEUR_PRIX_NUIT
+        );
+    }
+
+    public function sejourMinimal(array $nuits): array
+    {
+        $minimum = 1;
+
+        foreach ($nuits as $nuit) {
+            $jour = Dates::lire($nuit)->format('m-d');
+
+            if ($jour >= '12-24' || $jour <= '01-01') {
+                $minimum = 5;
+                break;
+            }
+
+            if ($this->saison($nuit) === self::SAISON_HAUTE) {
+                $minimum = 3;
+            }
+        }
+
+        if (count($nuits) < $minimum) {
+            return ['Le séjour doit comporter au moins ' . $minimum . ' nuits.'];
+        }
+
+        return [];
     }
 
     private function datesInexistantes(array $dates): array

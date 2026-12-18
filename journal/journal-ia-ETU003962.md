@@ -18,10 +18,10 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
-| 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 1 | 14h15 | Copilot SDK dans VS Code, modèle à compléter | Implémenter le coefficient saisonnier R5 dans `DevisModel` | Gardée | Code retenu sans modification personnelle signalée | 13 tests des périodes et bornes R5 réussis | `66dedee` |
+| 2 | 14h20 | Copilot SDK dans VS Code, modèle à compléter | Calculer le prix d’une nuit avec saison et majoration week-end pour R6 | Gardée | Code retenu sans modification personnelle signalée | 20 tests R5/R6 réussis, dont l’arrondi entier | `ac92b8a` |
+| 3 | 14h28 | Copilot SDK dans VS Code, modèle à compléter | Contrôler le séjour minimal selon les nuits de Noël/Nouvel An et de haute saison (R7) | Gardée | Règle ajoutée au modèle et appelée lors du devis | 7 cas du modèle et 4 vérifications de `/devis` réussis | |
+| 4 | | | | | | | |
 
 ## Bilan personnel (trois à cinq lignes)
 
