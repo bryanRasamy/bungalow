@@ -17,6 +17,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 | Classe | Rôle |
 |---|---|
+| `Bungalows\models\BungalowModel` | Lit la liste des bungalows et recherche un bungalow par identifiant. |
 | `Bungalows\models\ReservationModel` | Compte les réservations confirmées et les fermetures qui chevauchent une demande (R2). |
 | `Bungalows\controllers\DevisController` | Transmet une demande valide au modèle de disponibilité et affiche son résultat (R2, provisoire). |
 
