@@ -1,14 +1,12 @@
 # Notes du binôme
 
 **Binôme :** Herilalaina Roddy Bryan RASAMIARAMANANA (A) et Hasinirina RAJERISON (B)
-**Groupe / classe :** S5 Grp B
 **Groupe / classe :** B - S5
 
 ## Répartition du travail
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | | Disponibilite (R2) |
 | 1 | Validation de la demande (R1, R3, R4) | Disponibilité (R2) |
 | 2 | | |
 | 3 | | |
@@ -19,15 +17,10 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 
 | Classe | Rôle |
 |---|---|
-| `controllers/DevisController` | `POST /devis` : lit la demande, cherche le bungalow, appelle `DevisModel`, affiche les refus ou le résultat |
-| `models/BungalowModel` | table `bungalow` : `getById` |
+| `controllers/DevisController` | `POST /devis` : lit la demande, cherche le bungalow, appelle `DevisModel` puis, si la demande est valide, `ReservationModel::compterConflits` ; affiche les refus ou le résultat |
+| `models/BungalowModel` | table `bungalow` : `getAll`, `getById` |
+| `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer |
 | `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) |
-
-| Classe | Rôle |
-|---|---|
-| `Bungalows\models\BungalowModel` | Lit la liste des bungalows et recherche un bungalow par identifiant. |
-| `Bungalows\models\ReservationModel` | Compte les réservations confirmées et les fermetures qui chevauchent une demande (R2). |
-| `Bungalows\controllers\DevisController` | Transmet une demande valide au modèle de disponibilité et affiche son résultat (R2, provisoire). |
 
 ## Cas limites repérés (au moins 5)
 
