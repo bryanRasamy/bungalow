@@ -22,7 +22,7 @@
 | 12 | 15h12 | Claude | Écrire l'acompte (R12) | Gardée | Aucune | Script de test : 18 cas, exemples A à H, arrivée dans 7 et 6 jours, petits nets (500, 3 333, 3 334) | `213a137` |
 | 13 | 15h18 | Claude | Assembler le devis complet (`DevisModel::calculer` et le contrôleur) | Modifiée | Première version de `lignesDevis` avec 7 arguments, refaite avec un tableau `$devis` (règle du binôme) | Exemples A à H et séjour minimal de l'énoncé, essais du niveau 1, avec `curl` sur la page | `daa0d99` |
 | 14 | 15h36 | Claude | Écrire la réservation sûre (R15), `concurrence.php` | Gardée | Refus d'une réservation sans nom ni courriel valide ajouté | `concurrence.php` lancé : double réservation sans verrou, refus avec ; 12 essais `curl` sur `POST /reserver` | `139a771` |
-| 15 | 16h18 | Claude | Écrire le bonus A : prochaine arrivée libre pour un bungalow, un nombre de nuits et une date de début, ajoutée à la page | Gardée | Aucune | Essais dans la page (Ylang dès le 8 janvier : 16 janvier ; Vanille après la fermeture : 8 mars ; bungalow fermé un an : aucune) ; 936 recherches comparées à un essai jour par jour : identiques |  |
+| 15 | 16h18 | Claude | Écrire le bonus A : prochaine arrivée libre pour un bungalow, un nombre de nuits et une date de début, ajoutée à la page | Gardée | Aucune | Essais dans la page (Ylang dès le 8 janvier : 16 janvier ; Vanille après la fermeture : 8 mars ; bungalow fermé un an : aucune) ; 936 recherches comparées à un essai jour par jour : identiques | `fa1c7c5` |
 
 
 ## Bilan personnel (trois à cinq lignes)
