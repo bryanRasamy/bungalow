@@ -22,7 +22,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 3 | 18/12 13h07 | 1 | disponibilité (R2) | a3c87aa| Route testée : statut disponible et refus de conflit affichés | Statut du bungalow sélectionné mis en évidence sans modifier le style |
 | 4 | 18/12 13h32 | 1 | Refus d’un bungalow inconnu | 55eb793 | Requête avec id 999 refusée ; disponibilités et conflits encore corrects | Le contrôleur vérifie maintenant le bungalow avec `BungalowModel` |
 | 5 | 18/12 14h15 | 2 | Coefficient des saisons (R5) |66dedee | Bornes haute, moyenne et basse testées, y compris le passage d'année | `saison()` retourne 150, 120 ou 100 |
-| 6 | 18/12 14h20 | 2 | Prix d'une nuit avec week-end (R6) | | Semaine, vendredi, samedi, haute saison et arrondi testés | Coefficients saisonnier et week-end multipliés sans flottants |
+| 6 | 18/12 14h20 | 2 | Prix d'une nuit avec week-end (R6) | ac92b8a | Semaine, vendredi, samedi, haute saison et arrondi testés | Coefficients saisonnier et week-end multipliés sans flottants |
 
 
 
