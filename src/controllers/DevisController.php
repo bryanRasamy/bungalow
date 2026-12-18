@@ -5,6 +5,7 @@ namespace Bungalows\controllers;
 
 use Bungalows\Base;
 use Bungalows\Dates;
+use Bungalows\models\BungalowModel;
 use Bungalows\models\ReservationModel;
 
 class DevisController
@@ -13,10 +14,20 @@ class DevisController
     {
         $demande = demande();
         $jour = jourDuFormulaire();
+        $db = Base::ouvrir();
+
+        $bungalow = (new BungalowModel($db))->getById($demande['id_bungalow']);
+        if ($bungalow === null) {
+            page([
+                'saisie' => $demande,
+                'jour' => $jour,
+                'resultat' => ['erreurs' => ['Bungalow inconnu.']],
+            ]);
+            return;
+        }
 
         if (
-            $demande['id_bungalow'] < 1
-            || Dates::lire($demande['arrivee']) === null
+            Dates::lire($demande['arrivee']) === null
             || Dates::lire($demande['depart']) === null
             || $demande['depart'] <= $demande['arrivee']
         ) {
@@ -28,7 +39,7 @@ class DevisController
             return;
         }
 
-        $conflits = (new ReservationModel(Base::ouvrir()))->compterConflits($demande);
+        $conflits = (new ReservationModel($db))->compterConflits($demande);
         $resultat = $conflits === 0
             ? ['lignes' => [['Disponibilité', 'Disponible']]]
             : ['erreurs' => ['Ce bungalow n’est pas disponible pour ces dates.']];
