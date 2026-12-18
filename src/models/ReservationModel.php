@@ -20,6 +20,7 @@ class ReservationModel
     private const JOURS_HAUTE_28 = 28;
     private const JOURS_HAUTE_14 = 14;
     private const JOURS_HAUTE_4 = 4;
+    private const HORIZON_JOURS = 365;
 
     private PDO $db;
 
@@ -204,5 +205,70 @@ class ReservationModel
         }
 
         return ['calcul' => $calcul];
+    }
+
+    public function validerRecherche(array $recherche, string $jour): array
+    {
+        $erreurs = [];
+        if (Dates::lire($recherche['debut']) === null) {
+            $erreurs[] = "La date de début de recherche n'est pas une vraie date (format AAAA-MM-JJ).";
+        } elseif ($recherche['debut'] < $jour) {
+            $erreurs[] = 'La date de début de recherche est dans le passé : la date du jour est le ' . $jour . '.';
+        }
+        if ($recherche['nuits'] < 1 || $recherche['nuits'] > DevisModel::NUITS_MAX) {
+            $erreurs[] = 'Le nombre de nuits doit être compris entre 1 et ' . DevisModel::NUITS_MAX . '.';
+        }
+        return $erreurs;
+    }
+
+    public function prochaineArriveeLibre(array $recherche): ?string
+    {
+        foreach ($this->datesCandidates($recherche) as $arrivee) {
+            $demande = [
+                'id_bungalow' => $recherche['id_bungalow'],
+                'arrivee' => $arrivee,
+                'depart' => Dates::ajouter($arrivee, $recherche['nuits']),
+            ];
+            if ($this->compterConflits($demande) === 0) {
+                return $arrivee;
+            }
+        }
+        return null;
+    }
+
+    public function limiteRecherche(array $recherche): string
+    {
+        return Dates::ajouter($recherche['debut'], self::HORIZON_JOURS);
+    }
+
+    private function datesCandidates(array $recherche): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT :debut AS arrivee
+            UNION
+            SELECT depart FROM reservation
+            WHERE id_bungalow = :id_bungalow_reservation
+                AND statut = 'CONFIRMEE'
+                AND depart > :debut_reservation
+                AND depart <= :limite_reservation
+            UNION
+            SELECT fin FROM fermeture
+            WHERE id_bungalow = :id_bungalow_fermeture
+                AND fin > :debut_fermeture
+                AND fin <= :limite_fermeture
+            ORDER BY arrivee"
+        );
+        $limite = $this->limiteRecherche($recherche);
+        $stmt->execute([
+            'debut' => $recherche['debut'],
+            'id_bungalow_reservation' => $recherche['id_bungalow'],
+            'debut_reservation' => $recherche['debut'],
+            'limite_reservation' => $limite,
+            'id_bungalow_fermeture' => $recherche['id_bungalow'],
+            'debut_fermeture' => $recherche['debut'],
+            'limite_fermeture' => $limite,
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
 }

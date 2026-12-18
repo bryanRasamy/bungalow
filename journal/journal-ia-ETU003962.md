@@ -22,6 +22,7 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | 2 | 14h20 | Copilot SDK dans VS Code, modèle à compléter | Calculer le prix d’une nuit avec saison et majoration week-end pour R6 | Gardée | Code retenu sans modification personnelle signalée | 20 tests R5/R6 réussis, dont l’arrondi entier | `ac92b8a` |
 | 3 | 14h28 | Copilot SDK dans VS Code, modèle à compléter | Contrôler le séjour minimal selon les nuits de Noël/Nouvel An et de haute saison (R7) | Gardée | Règle ajoutée au modèle et appelée lors du devis | 7 cas du modèle et 4 vérifications de `/devis` réussis | `5e4ccd7` |
 | 4 | 15h39 | Copilot SDK dans VS Code, modèle à compléter | Implémenter l'annulation R13/R14 avec pénalité, remboursement et reste dû | Gardée | Logique ajoutée au modèle et route courte ajoutée | 6 montants R13/R14, 5 cas SQL/route et syntaxe PHP vérifiés | `9c998db` |
+| 5 | 16h20 | Copilot SDK dans VS Code, modèle à compléter | Créer le déclencheur SQL Bonus B et répondre à la question sur `BEGIN IMMEDIATE` | Gardée | Déclencheur et preuve avec deux insertions directes ajoutés | Chevauchement refusé avec `CHEVAUCHEMENT`, bornes adjacentes et statut annulé acceptés | |
 
 ## Bilan personnel (trois à cinq lignes)
 
@@ -31,5 +32,5 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [x] Je peux expliquer l'ensemble du code livré.

@@ -15,7 +15,7 @@ class DevisModel
     ];
 
     private const ENFANTS_PAR_PLACE = 2;
-    private const NUITS_MAX = 30;
+    public const NUITS_MAX = 30;
     private const ADULTES_MIN = 1;
     private const SAISON_HAUTE = 150;
     private const SAISON_MOYENNE = 120;
