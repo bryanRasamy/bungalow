@@ -17,7 +17,7 @@
 | 7 | 18/12 15h00 | 2 | Choix de la remise et montant (R10) | `5448491` | Exemples A à H : B 133 200, C durée retenue, D 74 880, D2 46 800, E aucune, F 555 000 ; égalité 8 / 8 : durée ; 5 % de 1 010 : 51 | Choix séparé du calcul (`retenirRemise`) pour pouvoir tester l'égalité, impossible avec les taux actuels |
 | 8 | 18/12 15h05 | 2 | Taxe de séjour (R11) et réponse à la question 4 | `87c5e91` | A 12 000 ; B 28 000 ; D 30 000 (enfant exonéré) ; F 28 000 (14 nuits, 7 taxées) ; H 24 000 | Plafond de 7 nuits avec `min`, enfants jamais comptés |
 | 9 | 18/12 15h15 | 2 | Acompte (R12) : 30 % du net arrondi au millier supérieur, net entier si arrivée dans moins de 7 jours | `213a137` | A 184 000 ; B 360 000 ; E 405 000 (déjà rond) ; F 944 000 ; G 2 340 000 (net entier, arrivée dans 3 jours) ; H 519 000 ; 7 jours pile : 30 % | Un seul arrondi, directement au millier, pour éviter un double arrondi ; plafond au net |
-| 10 | 18/12 15h20 | 2 | Assemblage du devis complet dans `POST /devis` (nuits, sous-total, remise, net, taxe, total, acompte, détail nuit par nuit) |  | Exemples A à H de l'énoncé dans la page : tous les montants conformes ; séjour minimal 24 -> 27 décembre et 14 -> 16 juillet : refus, 20 -> 23 décembre : accepté | Montants regroupés dans un tableau `$devis` au lieu de 7 arguments |
+| 10 | 18/12 15h20 | 2 | Assemblage du devis complet dans `POST /devis` (nuits, sous-total, remise, net, taxe, total, acompte, détail nuit par nuit) | `daa0d99` | Exemples A à H de l'énoncé dans la page : tous les montants conformes ; séjour minimal 24 -> 27 décembre et 14 -> 16 juillet : refus, 20 -> 23 décembre : accepté | Montants regroupés dans un tableau `$devis` au lieu de 7 arguments |
 
 ## Relectures croisées
 
@@ -26,7 +26,7 @@
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
 | 1 | `55eb793` | Requête `compterConflits` juste (`<` et `>`, `CONFIRMEE`, fermetures, id ignoré) : 8 cas de l'énoncé vérifiés. Mais `DevisController` refait le contrôle des dates de R1 avec son propre message et ne passe pas par `validerDemande` : la règle est écrite deux fois, et R2 doit être contrôlée seulement si la demande est valide (section 2.4). Messages de commit « test » et « verification » à remplacer par la tâche | `111e107` |
-| 2 | | | |
+| 2 | `5e4ccd7` | Aucune | |
 | 3 | | | |
 
 ## Étiquettes de fin de niveau posées par moi

@@ -20,7 +20,7 @@
 | 10 | 14h55 | Claude | Écrire le choix entre remise de durée et de fidélité (R10) et son arrondi | Gardée | Aucune | Script de test : exemples A à H de l'énoncé, égalité simulée, arrondi de 50,5 et 50,25 | `5448491` |
 | 11 | 15h03 | Claude | Écrire la taxe de séjour (R11) | Gardée | Aucune | Script de test : exemples A à H, borne de 7 nuits, enfants | `87c5e91` |
 | 12 | 15h12 | Claude | Écrire l'acompte (R12) | Gardée | Aucune | Script de test : 18 cas, exemples A à H, arrivée dans 7 et 6 jours, petits nets (500, 3 333, 3 334) | `213a137` |
-| 13 | 15h18 | Claude | Assembler le devis complet (`DevisModel::calculer` et le contrôleur) | Modifiée | Première version de `lignesDevis` avec 7 arguments, refaite avec un tableau `$devis` (règle du binôme) | Exemples A à H et séjour minimal de l'énoncé, essais du niveau 1, avec `curl` sur la page |  |
+| 13 | 15h18 | Claude | Assembler le devis complet (`DevisModel::calculer` et le contrôleur) | Modifiée | Première version de `lignesDevis` avec 7 arguments, refaite avec un tableau `$devis` (règle du binôme) | Exemples A à H et séjour minimal de l'énoncé, essais du niveau 1, avec `curl` sur la page | `daa0d99` |
 
 
 ## Bilan personnel (trois à cinq lignes)
