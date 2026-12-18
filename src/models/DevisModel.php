@@ -26,6 +26,7 @@ class DevisModel
     private const MOITIE_DIVISEUR_PRIX_NUIT = 5000;
     private const REMISES_DUREE = [14 => 15, 7 => 10];
     private const REMISES_FIDELITE = [5 => 8, 2 => 5];
+    private const CENT = 100;
 
     private PDO $db;
 
@@ -209,5 +210,35 @@ class DevisModel
             }
         }
         return 0;
+    }
+
+    public function choisirRemise(int $sousTotal, array $nuits, int $sejoursTermines): array
+    {
+        $remise = $this->retenirRemise(
+            $this->remiseDuree(count($nuits)),
+            $this->remiseFidelite($sejoursTermines, $nuits)
+        );
+
+        $remise['montant'] = $this->appliquerPourcentage($sousTotal, $remise['pourcentage']);
+
+        return $remise;
+    }
+
+    public function retenirRemise(int $duree, int $fidelite): array
+    {
+        if ($duree === 0 && $fidelite === 0) {
+            return ['type' => 'aucune', 'pourcentage' => 0];
+        }
+
+        if ($duree >= $fidelite) {
+            return ['type' => 'longue durée', 'pourcentage' => $duree];
+        }
+        
+        return ['type' => 'fidélité', 'pourcentage' => $fidelite];
+    }
+
+    private function appliquerPourcentage(int $montant, int $pourcentage): int
+    {
+        return intdiv($montant * $pourcentage + intdiv(self::CENT, 2), self::CENT);
     }
 }

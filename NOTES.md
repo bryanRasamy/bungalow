@@ -20,7 +20,7 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | `controllers/DevisController` | `POST /devis` : lit la demande, cherche le bungalow, appelle `DevisModel` puis, si la demande est valide, `ReservationModel::compterConflits` ; affiche les refus ou le résultat |
 | `models/BungalowModel` | table `bungalow` : `getAll`, `getById` |
 | `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer ; `compterSejoursTermines` compte les séjours terminés d'un client par son courriel (R9) |
-| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 ; `remiseDuree` donne le pourcentage de remise de longue durée (R8) ; `contientHauteSaison` dit si au moins une nuit est en haute saison ; `remiseFidelite` donne le pourcentage de fidélité, 0 en haute saison (R9) |
+| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 ; `remiseDuree` donne le pourcentage de remise de longue durée (R8) ; `contientHauteSaison` dit si au moins une nuit est en haute saison ; `remiseFidelite` donne le pourcentage de fidélité, 0 en haute saison (R9) ; `choisirRemise` garde la plus forte des deux et calcule son montant (R10) |
 
 ## Cas limites repérés (au moins 5)
 
@@ -47,6 +47,8 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | 19 | R9 | Courriel saisi en majuscules ou avec des espaces | Même client : `LOWER(TRIM(email))` des deux côtés dans la requête | `RAKOTO@Exemple.MG` et `  rakoto@exemple.mg  ` : 2 séjours |
 | 20 | R9 | Une seule nuit de haute saison dans le séjour | Aucune remise de fidélité, même si les autres nuits sont en basse saison | Faly du 2 au 6 janvier (seule la nuit du 5 est haute) : 0 % ; du 6 au 9 janvier : 8 % |
 | 21 | R9 | Séjour terminé mais annulé | Ne compte pas : seules les réservations `CONFIRMEE` sont comptées | Un séjour de Rakoto passé en `ANNULEE` sur une base de test : 1 séjour au lieu de 2 |
+| 22 | R10 | Remises de durée et de fidélité au même pourcentage | La longue durée est retenue (`durée >= fidélité`). Avec les taux actuels l'égalité n'arrive jamais, mais le choix est dans `retenirRemise` pour le jour où un taux change | `retenirRemise(8, 8)` : longue durée 8 % |
+| 23 | R10 | Remise qui tombe sur un demi | Arrondi le plus proche, 0,5 vers le haut, en entiers : `intdiv(sous_total × pourcentage + 50, 100)` | 5 % de 1 010 (50,5) : 51 ; de 1 005 (50,25) : 50 |
 
 ## Table de décision de l'annulation
 

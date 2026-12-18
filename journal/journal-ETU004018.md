@@ -13,7 +13,8 @@
 | 3 | 18/12 13h25 | 1 | Durée maximale et adulte obligatoire (R4) | `e49c177` | 10 février -> 13 mars : refus (31 nuits) ; 10 février -> 12 mars : accepté (30) ; Vanille 0 / 1 : refus ; Ylang 0 / 6 sur 31 nuits : trois refus ensemble | `>= 30` et `== 0` prévus au départ, corrigés en `> 30` et `< 1` |
 | 4 | 18/12 13h58 | 1 | Correction de la fusion dans `dev` : `DevisController` appelle `validerDemande` puis `compterConflits` (R2) | `111e107` | 15 essais du niveau 1 de l'énoncé : tous conformes ; Ylang 14 -> 16 janvier 2 / 1 : seul le refus de capacité | La fusion avait collé les deux versions de `DevisController` et `BungalowModel` (erreurs PHP) |
 | 5 | 18/12 14h20 | 2 | Remise de longue durée (R8) : pourcentage selon le nombre de nuits | `f9d4f43` | 6 nuits : 0 % ; 7 : 10 % ; 13 : 10 % ; 14 : 15 % ; 30 : 15 % | Seulement le pourcentage : le montant et le choix entre les remises viendront avec R10 |
-| 6 | 18/12 14h50 | 2 | Remise de fidélité (R9) : séjours terminés comptés en base, aucune remise en haute saison |  | Faly : 5 séjours, 8 % ; Rakoto : 2 séjours, 5 % ; exemple E (Faly en juillet) : 0 % ; courriel en majuscules : même client | Le test de haute saison est dans `contientHauteSaison`, réutilisable par R7 |
+| 6 | 18/12 14h50 | 2 | Remise de fidélité (R9) : séjours terminés comptés en base, aucune remise en haute saison | `ba8e585` | Faly : 5 séjours, 8 % ; Rakoto : 2 séjours, 5 % ; exemple E (Faly en juillet) : 0 % ; courriel en majuscules : même client | Le test de haute saison est dans `contientHauteSaison`, réutilisable par R7 |
+| 7 | 18/12 15h00 | 2 | Choix de la remise et montant (R10) |  | Exemples A à H : B 133 200, C durée retenue, D 74 880, D2 46 800, E aucune, F 555 000 ; égalité 8 / 8 : durée ; 5 % de 1 010 : 51 | Choix séparé du calcul (`retenirRemise`) pour pouvoir tester l'égalité, impossible avec les taux actuels |
 
 ## Relectures croisées
 
