@@ -87,6 +87,30 @@ class DevisModel
         );
     }
 
+    public function sejourMinimal(array $nuits): array
+    {
+        $minimum = 1;
+
+        foreach ($nuits as $nuit) {
+            $jour = Dates::lire($nuit)->format('m-d');
+
+            if ($jour >= '12-24' || $jour <= '01-01') {
+                $minimum = 5;
+                break;
+            }
+
+            if ($this->saison($nuit) === self::SAISON_HAUTE) {
+                $minimum = 3;
+            }
+        }
+
+        if (count($nuits) < $minimum) {
+            return ['Le séjour doit comporter au moins ' . $minimum . ' nuits.'];
+        }
+
+        return [];
+    }
+
     private function datesInexistantes(array $dates): array
     {
         $erreurs = [];

@@ -20,7 +20,7 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | `controllers/DevisController` | `POST /devis` : lit la demande, cherche le bungalow, appelle `DevisModel` puis, si la demande est valide, `ReservationModel::compterConflits` ; affiche les refus ou le résultat |
 | `models/BungalowModel` | table `bungalow` : `getAll`, `getById` |
 | `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer |
-| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1, R3 et R4 ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 |
+| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1, R3 et R4 ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 |
 
 ## Cas limites repérés (au moins 5)
 
@@ -40,6 +40,7 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | 12 | R4 | Départ avant l'arrivée | Seul le refus d'ordre des dates s'affiche : le nombre de nuits est négatif, donc jamais au-delà de 30 | 10 février -> 1er janvier : un seul refus |
 | 13 | R5 | Bornes des saisons | Les dates de début et de fin sont incluses pour les saisons haute et moyenne ; le reste est basse | Tests de `saison()` aux bornes des périodes et au changement d'année |
 | 14 | R6 | Nuit du vendredi/samedi en haute saison | Les coefficients se multiplient et l'arrondi est fait à l'ariary avec des entiers | Test du vendredi 2027-07-16 et d'un prix de base qui produit un arrondi |
+| 15 | R7 | Séjour à cheval sur une période de durée minimale | On regarde toutes les nuits : 5 nuits si une nuit est du 24 décembre au 1er janvier, sinon 3 si une nuit est en haute saison, sinon 1 | Vérifications des seuils Noël/Nouvel An, haute saison et basse saison |
 
 ## Table de décision de l'annulation
 

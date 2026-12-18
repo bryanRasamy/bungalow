@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Bungalows\controllers;
 
 use Bungalows\Base;
+use Bungalows\Dates;
 use Bungalows\models\BungalowModel;
 use Bungalows\models\DevisModel;
 use Bungalows\models\ReservationModel;
@@ -32,9 +33,16 @@ class DevisController
         }
 
         $reservationModel = new ReservationModel($db);
+        $erreurs = $devisModel->sejourMinimal(
+            Dates::nuits($demande['arrivee'], $demande['depart'])
+        );
 
         if ($reservationModel->compterConflits($demande) > 0) {
-            page(['saisie' => $demande, 'resultat' => ['erreurs' => ["Ce bungalow n'est pas disponible pour ces dates."]]]);
+            $erreurs[] = "Ce bungalow n'est pas disponible pour ces dates.";
+        }
+
+        if ($erreurs) {
+            page(['saisie' => $demande, 'resultat' => ['erreurs' => $erreurs]]);
             return;
         }
 
