@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\controllers\DevisController;
+use Bungalows\controllers\ReservationController;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -56,8 +57,10 @@ Flight::route('GET /', fn () => page());
 $devis = new DevisController();
 Flight::route('POST /devis', [$devis, 'calculer']);
 
+$reservation = new ReservationController();
+Flight::route('POST /reserver', [$reservation, 'reserver']);
+
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
 
 Flight::start();
