@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|
 | 1 | 18/12 12h20 | 1 | Validation des dates (R1), route `POST /devis` | `869f1fb` | 30 février -> 4 mars : refus ; 10 -> 10 février : refus ; Ylang 10 -> 12 décembre 2026 : refus (passé) ; arrivée le jour même : accepté | CHECK de la base : `date(x)` acceptait le 30 février (ajout de `'+0 days'`), et `=` laissait passer `2027-2-5` (remplacé par `IS`) |
 | 2 | 18/12 13h10 | 1 | Contrôle de capacité (R3), bungalow inconnu | `432012e` | Ylang 2 / 1 : refus ; Vanille 2 / 4 : accepté ; Vanille 2 / 5 : refus ; bungalow 9 : refus | `validerDates` remplacée par `validerDemande` pour afficher R1 et R3 ensemble ; enfants négatifs refusés |
-| 3 | 18/12 13h25 | 1 | Durée maximale et adulte obligatoire (R4) |  | 10 février -> 13 mars : refus (31 nuits) ; 10 février -> 12 mars : accepté (30) ; Vanille 0 / 1 : refus ; Ylang 0 / 6 sur 31 nuits : trois refus ensemble | `>= 30` et `== 0` prévus au départ, corrigés en `> 30` et `< 1` |
+| 3 | 18/12 13h25 | 1 | Durée maximale et adulte obligatoire (R4) | `e49c177` | 10 février -> 13 mars : refus (31 nuits) ; 10 février -> 12 mars : accepté (30) ; Vanille 0 / 1 : refus ; Ylang 0 / 6 sur 31 nuits : trois refus ensemble | `>= 30` et `== 0` prévus au départ, corrigés en `> 30` et `< 1` |
 
 ## Relectures croisées
 
