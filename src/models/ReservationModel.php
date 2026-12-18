@@ -58,4 +58,52 @@ class ReservationModel
 
         return (int) $stmt->fetchColumn();
     }
+
+    public function validerClient(array $demande): array
+    {
+        if ($demande['nom_client'] === '' || filter_var($demande['email'], FILTER_VALIDATE_EMAIL) === false) {
+            return ['Le nom et un courriel valide sont obligatoires pour réserver.'];
+        }
+        return [];
+    }
+
+    public function reserver(array $demande, array $montants, string $jour): ?int
+    {
+        $this->db->exec('BEGIN IMMEDIATE');
+        try {
+            if ($this->compterConflits($demande) > 0) {
+                $this->db->exec('ROLLBACK');
+                return null;
+            }
+            $id = $this->save($demande + $montants + ['cree_le' => $jour]);
+            $this->db->exec('COMMIT');
+            return $id;
+        } catch (\Throwable $e) {
+            $this->db->exec('ROLLBACK');
+            throw $e;
+        }
+    }
+
+    public function save(array $reservation): int
+    {
+        $stmt = $this->db->prepare(
+            "INSERT INTO reservation (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, net, taxe, verse, cree_le)
+            VALUES (:id_bungalow, :nom_client, :email, :arrivee, :depart, :adultes, :enfants, :net, :taxe, :verse, :cree_le)"
+        );
+        $stmt->execute([
+            'id_bungalow' => $reservation['id_bungalow'],
+            'nom_client' => $reservation['nom_client'],
+            'email' => $reservation['email'],
+            'arrivee' => $reservation['arrivee'],
+            'depart' => $reservation['depart'],
+            'adultes' => $reservation['adultes'],
+            'enfants' => $reservation['enfants'],
+            'net' => $reservation['net'],
+            'taxe' => $reservation['taxe'],
+            'verse' => $reservation['acompte'],
+            'cree_le' => $reservation['cree_le'],
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
 }
