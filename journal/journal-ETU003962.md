@@ -19,9 +19,8 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 1 | 18/12 12h55 | 1 | Modèle de disponibilité (R2) | 402218d | 7 cas en mémoire : chevauchements, bornes adjacentes, fermeture, annulation et id ignoré | Requête SQL unique avec paramètres liés |
 | 2 | 18/12 13h03 | 1 | Contrôleur de disponibilité (R2) | 26b074f | Route testée : bungalow disponible, conflit et date invalide | Contrôleur provisoire ; validations complètes à intégrer |
-| 3 | 18/12 13h07 | 1 | Affichage de la disponibilité (R2) | b2634dc| Route testée : statut disponible et refus de conflit affichés | Statut du bungalow sélectionné mis en évidence sans modifier le style |
-| 4 | 18/12 13h20 | 1 | Modèle bungalow (getAll et getById) | | Liste de trois bungalows et recherche par identifiant vérifiées en mémoire | Modèle d’accès à la table bungalow selon l’architecture prévue |
-| 5 | 18/12 13h24 | 1 | Restauration de la vue d’accueil fournie | | Vue vérifiée avec le résultat générique de disponibilité | Respect de la consigne : une seule vue, sans modification de l’accueil |
+| 3 | 18/12 13h07 | 1 | disponibilité (R2) | a3c87aa| Route testée : statut disponible et refus de conflit affichés | Statut du bungalow sélectionné mis en évidence sans modifier le style |
+
 
 
 
