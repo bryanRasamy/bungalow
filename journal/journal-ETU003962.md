@@ -25,7 +25,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 6 | 18/12 14h20 | 2 | Prix d'une nuit avec week-end (R6) | ac92b8a | Semaine, vendredi, samedi, haute saison et arrondi testés | Coefficients saisonnier et week-end multipliés sans flottants |
 | 7 | 18/12 14h28 | 2 | Séjour minimal (R7) | 5e4ccd7 | 7 cas du modèle et 4 vérifications de `/devis`, dont les bornes Noël/Nouvel An et un conflit R2 | `sejourMinimal()` vérifie toutes les nuits du séjour |
 | 8 | 18/12 15h39 | 3 | Annulation des réservations (R13, R14) | 9c998db | Cas ordinaires et haute saison testés ; refus déjà annulée et séjour terminé préparés | Pénalité, remboursement et reste dû calculés en entiers |
-| 9 | 18/12 16h20 | Bonus | Déclencheur anti-chevauchement (Bonus B) | | Deux `INSERT` directs : le premier réussit, le second renvoie `CHEVAUCHEMENT` ; réservation adjacente acceptée | Protection SQL complémentaire à `BEGIN IMMEDIATE` |
+| 9 | 18/12 16h20 | Bonus | Déclencheur anti-chevauchement (Bonus B) |e38e352| Deux `INSERT` directs : le premier réussit, le second renvoie `CHEVAUCHEMENT` ; réservation adjacente acceptée | Protection SQL complémentaire à `BEGIN IMMEDIATE` |
 
 
 
