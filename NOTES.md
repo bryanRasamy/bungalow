@@ -20,7 +20,7 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | `controllers/DevisController` | `POST /devis` : lit la demande, cherche le bungalow, appelle `DevisModel` puis, si la demande est valide, `ReservationModel::compterConflits` ; affiche les refus ou le résultat |
 | `models/BungalowModel` | table `bungalow` : `getAll`, `getById` |
 | `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer ; `compterSejoursTermines` compte les séjours terminés d'un client par son courriel (R9) |
-| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 ; `remiseDuree` donne le pourcentage de remise de longue durée (R8) ; `contientHauteSaison` dit si au moins une nuit est en haute saison ; `remiseFidelite` donne le pourcentage de fidélité, 0 en haute saison (R9) ; `choisirRemise` garde la plus forte des deux et calcule son montant (R10) ; `taxe` calcule la taxe de séjour (R11) |
+| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 ; `remiseDuree` donne le pourcentage de remise de longue durée (R8) ; `contientHauteSaison` dit si au moins une nuit est en haute saison ; `remiseFidelite` donne le pourcentage de fidélité, 0 en haute saison (R9) ; `choisirRemise` garde la plus forte des deux et calcule son montant (R10) ; `taxe` calcule la taxe de séjour (R11) ; `acompte` calcule l'acompte versé en ligne (R12) |
 
 ## Cas limites repérés (au moins 5)
 
@@ -51,6 +51,9 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | 23 | R10 | Remise qui tombe sur un demi | Arrondi le plus proche, 0,5 vers le haut, en entiers : `intdiv(sous_total × pourcentage + 50, 100)` | 5 % de 1 010 (50,5) : 51 ; de 1 005 (50,25) : 50 |
 | 24 | R11 | Séjour de plus de 7 nuits | Seules les 7 premières nuits sont taxées : `min(nuits, 7)` | Exemples F (14 nuits) et G (10 nuits) : 28 000 ; 8 nuits pour 1 adulte : 14 000 |
 | 25 | R11 | Enfants dans le séjour | La taxe ne dépend que des adultes, et aucune remise ne s'y applique | Exemple D (3 adultes + 1 enfant, 5 nuits) : 30 000 ; exemple H (2 + 2, 6 nuits) : 24 000 |
+| 26 | R12 | Arrivée dans 7 jours pile | 30 % du net : « moins de 7 jours » ne comprend pas 7 ; le net entier est exigé à partir de 6 jours (et le jour même) | Arrivée le 25 décembre, date du jour 18 décembre : 184 000 sur 612 000 ; le 24 : 612 000 |
+| 27 | R12 | 30 % du net qui n'est pas un nombre entier | Un seul arrondi, directement au millier supérieur : `intdiv(net × 30 + 99 999, 100 000) × 1 000` ; un montant déjà rond ne bouge pas | Net 3 333 (999,9) : 1 000 ; net 3 334 (1 000,2) : 2 000 ; exemple E (405 000 pile) : 405 000 |
+| 28 | R12 | Petit net dont 30 % arrondi au millier dépasse le net | Acompte plafonné au net avec `min` | Net 500 : acompte 500 au lieu de 1 000 |
 
 ## Table de décision de l'annulation
 

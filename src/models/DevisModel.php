@@ -29,6 +29,9 @@ class DevisModel
     private const CENT = 100;
     private const TAXE_PAR_ADULTE = 2000;
     private const NUITS_TAXEES_MAX = 7;
+    private const ACOMPTE_POURCENTAGE = 30;
+    private const ARRONDI_ACOMPTE = 1000;
+    private const DELAI_ACOMPTE_JOURS = 7;
 
     private PDO $db;
 
@@ -249,5 +252,16 @@ class DevisModel
         $nuitsTaxees = min(count($nuits), self::NUITS_TAXEES_MAX);
 
         return self::TAXE_PAR_ADULTE * $demande['adultes'] * $nuitsTaxees;
+    }
+
+    public function acompte(int $net, array $demande, string $jour): int
+    {
+        if (Dates::ecartJours($jour, $demande['arrivee']) < self::DELAI_ACOMPTE_JOURS) {
+            return $net;
+        }
+        $diviseur = self::CENT * self::ARRONDI_ACOMPTE;
+        $milliers = intdiv($net * self::ACOMPTE_POURCENTAGE + $diviseur - 1, $diviseur);
+
+        return min($milliers * self::ARRONDI_ACOMPTE, $net);
     }
 }

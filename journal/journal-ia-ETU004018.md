@@ -18,7 +18,8 @@
 | 8 | 14h15 | Claude | Écrire la remise de longue durée (R8) et convenir des noms des méthodes du niveau 2 avec mon binôme | Gardée | Paliers dans une constante `REMISES_DUREE`, du plus grand au plus petit ; pas d'affichage provisoire dans la page avant R10 | Script de test sur 10 nombres de nuits, dont les bornes 6, 7, 13 et 14 | `f9d4f43` |
 | 9 | 14h45 | Claude | Écrire la remise de fidélité (R9) et le comptage des séjours terminés | Modifiée | Prévu avec un booléen « haute saison » en argument ; `saison()` étant disponible, `remiseFidelite` reçoit directement les nuits | Script de test : 24 cas, dont les exemples C, D, D2, E, le courriel en majuscules et un séjour annulé | `ba8e585` |
 | 10 | 14h55 | Claude | Écrire le choix entre remise de durée et de fidélité (R10) et son arrondi | Gardée | Aucune | Script de test : exemples A à H de l'énoncé, égalité simulée, arrondi de 50,5 et 50,25 | `5448491` |
-| 11 | 15h03 | Claude | Écrire la taxe de séjour (R11) | Gardée | Aucune | Script de test : exemples A à H, borne de 7 nuits, enfants |  |
+| 11 | 15h03 | Claude | Écrire la taxe de séjour (R11) | Gardée | Aucune | Script de test : exemples A à H, borne de 7 nuits, enfants | `87c5e91` |
+| 12 | 15h12 | Claude | Écrire l'acompte (R12) | Gardée | Aucune | Script de test : 18 cas, exemples A à H, arrivée dans 7 et 6 jours, petits nets (500, 3 333, 3 334) |  |
 
 
 ## Bilan personnel (trois à cinq lignes)
