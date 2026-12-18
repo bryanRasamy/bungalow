@@ -110,7 +110,11 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 
 ## Bogue le plus instructif
 
-Cinq lignes : le symptôme, la cause, la correction.
+- **Symptôme :** le CHECK ajouté dans `schema.sql` pour refuser les fausses dates refusait bien le 30 février, mais un `INSERT` écrit à la main avec `2027-2-5 → 2027-2-9` était accepté par la base.
+- **Cause 1 :** `date('2027-02-30')` renvoie le texte tel quel et il faut un modificateur (`'+0 days'`) pour que SQLite recalcule la date (et donne `2027-03-02`, différent du texte saisi).
+- **Cause 2 :** pour `2027-2-5`, `date(...)` renvoie `NULL`, donc `arrivee = NULL` vaut `NULL`, et SQLite **accepte** un CHECK qui vaut `NULL` (il ne refuse que s'il vaut faux). Les premiers essais passaient par hasard, à cause de l'autre CHECK `depart > arrivee`.
+- **Correction :** `CHECK (arrivee IS date(arrivee, '+0 days'))` : `IS` compare `NULL` comme une valeur, donc `'2027-2-5' IS NULL` vaut faux et la ligne est refusée.
+- **Leçon :** un essai qui passe ne prouve pas que la règle est juste et il faut tester chaque contrôle seul, en neutralisant les autres.
 
 ## Bonus B : déclencheur anti-chevauchement
 
@@ -133,8 +137,3 @@ VALUES
 Le premier `INSERT` réussit. Le second échoue avec `CHEVAUCHEMENT`, car les deux séjours partagent la nuit du 3 avril.
 
 **Réponse à la question bonus :** Non. Le déclencheur protège la contrainte même pour les insertions directes, mais il ne remplace pas la transaction qui regroupe le contrôle de disponibilité et l'insertion. `BEGIN IMMEDIATE` prend le verrou avant le contrôle, évite qu'un autre client fasse un contrôle concurrent à partir du même état et reste nécessaire pour respecter R15. Le déclencheur est une défense supplémentaire au niveau de la base.
-- **Symptôme :** le CHECK ajouté dans `schema.sql` pour refuser les fausses dates refusait bien le 30 février, mais un `INSERT` écrit à la main avec `2027-2-5 → 2027-2-9` était accepté par la base.
-- **Cause 1 :** `date('2027-02-30')` renvoie le texte tel quel et il faut un modificateur (`'+0 days'`) pour que SQLite recalcule la date (et donne `2027-03-02`, différent du texte saisi).
-- **Cause 2 :** pour `2027-2-5`, `date(...)` renvoie `NULL`, donc `arrivee = NULL` vaut `NULL`, et SQLite **accepte** un CHECK qui vaut `NULL` (il ne refuse que s'il vaut faux). Les premiers essais passaient par hasard, à cause de l'autre CHECK `depart > arrivee`.
-- **Correction :** `CHECK (arrivee IS date(arrivee, '+0 days'))` : `IS` compare `NULL` comme une valeur, donc `'2027-2-5' IS NULL` vaut faux et la ligne est refusée.
-- **Leçon :** un essai qui passe ne prouve pas que la règle est juste et il faut tester chaque contrôle seul, en neutralisant les autres.
