@@ -109,3 +109,25 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 ## Bogue le plus instructif
 
 Cinq lignes : le symptôme, la cause, la correction.
+
+## Bonus B : déclencheur anti-chevauchement
+
+Le fichier `bonus-declencheur.sql` ajoute un déclencheur qui refuse l'insertion d'une réservation confirmée si une réservation confirmée du même bungalow partage au moins une nuit.
+
+Deux `INSERT` directs pour vérifier le déclencheur après avoir chargé `schema.sql`, `seed.sql` et `bonus-declencheur.sql` :
+
+```sql
+INSERT INTO reservation
+    (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut, net, taxe, verse, cree_le)
+VALUES
+    (1, 'Test A', 'test-a@exemple.mg', '2027-04-01', '2027-04-04', 1, 0, 'CONFIRMEE', 360000, 6000, 108000, '2026-12-18');
+
+INSERT INTO reservation
+    (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut, net, taxe, verse, cree_le)
+VALUES
+    (1, 'Test B', 'test-b@exemple.mg', '2027-04-03', '2027-04-06', 1, 0, 'CONFIRMEE', 360000, 6000, 108000, '2026-12-18');
+```
+
+Le premier `INSERT` réussit. Le second échoue avec `CHEVAUCHEMENT`, car les deux séjours partagent la nuit du 3 avril.
+
+**Réponse à la question bonus :** Non. Le déclencheur protège la contrainte même pour les insertions directes, mais il ne remplace pas la transaction qui regroupe le contrôle de disponibilité et l'insertion. `BEGIN IMMEDIATE` prend le verrou avant le contrôle, évite qu'un autre client fasse un contrôle concurrent à partir du même état et reste nécessaire pour respecter R15. Le déclencheur est une défense supplémentaire au niveau de la base.
