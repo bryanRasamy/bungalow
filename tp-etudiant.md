@@ -281,7 +281,11 @@ Autres essais :
 
 **Question 5.** Une arrivée le 14 juillet 2027 (saison moyenne) et une arrivée le 15 juillet 2027 (haute saison), annulées 13 jours avant, ont des pénalités différentes (30 % et 70 %). Pourquoi ?
 
+**Réponse :** Le 14 juillet est en saison moyenne, donc les seuils ordinaires s'appliquent : 13 jours avant l'arrivée correspond au palier de 7 à 13 jours et à une pénalité de 30 %. Le 15 juillet est en haute saison, où les seuils sont doublés : 13 jours avant correspond au palier de 4 à 13 jours et à une pénalité de 70 %. Seule la nuit d'arrivée détermine la saison.
+
 **Question 6.** Pourquoi supprimer la ligne (`DELETE`) serait une erreur pour la gérante ? Citez deux informations perdues.
+
+**Réponse :** Il faut conserver l'historique des réservations annulées. Avec `DELETE`, on perdrait notamment le montant de la pénalité et du remboursement, ainsi que la date d'annulation. La ligne conservée avec le statut `ANNULEE` permet de garder une trace de l'opération.
 
 **Question 7.** Entre « vérifier la disponibilité » et « insérer », deux clients peuvent se croiser. Dessinez la séquence d'événements qui produit une double réservation, puis expliquez en quoi `BEGIN IMMEDIATE` l'empêche.
 

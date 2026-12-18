@@ -24,6 +24,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 5 | 18/12 14h15 | 2 | Coefficient des saisons (R5) |66dedee | Bornes haute, moyenne et basse testées, y compris le passage d'année | `saison()` retourne 150, 120 ou 100 |
 | 6 | 18/12 14h20 | 2 | Prix d'une nuit avec week-end (R6) | ac92b8a | Semaine, vendredi, samedi, haute saison et arrondi testés | Coefficients saisonnier et week-end multipliés sans flottants |
 | 7 | 18/12 14h28 | 2 | Séjour minimal (R7) | 5e4ccd7 | 7 cas du modèle et 4 vérifications de `/devis`, dont les bornes Noël/Nouvel An et un conflit R2 | `sejourMinimal()` vérifie toutes les nuits du séjour |
+| 8 | 18/12 15h39 | 3 | Annulation des réservations (R13, R14) | 9c998db | Cas ordinaires et haute saison testés ; refus déjà annulée et séjour terminé préparés | Pénalité, remboursement et reste dû calculés en entiers |
 
 
 
