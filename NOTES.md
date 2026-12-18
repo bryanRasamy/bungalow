@@ -8,7 +8,7 @@
 | Niveau | Personne A | Personne B |
 |---|---|---|
 | 1 | Validation de la demande (R1, R3, R4) | Disponibilité (R2) |
-| 2 | | |
+| 2 | | Saisons, week-end, séjour minimal (R5 à R7) |
 | 3 | | |
 
 ## Architecture choisie
@@ -20,7 +20,7 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | `controllers/DevisController` | `POST /devis` : lit la demande, cherche le bungalow, appelle `DevisModel` puis, si la demande est valide, `ReservationModel::compterConflits` ; affiche les refus ou le résultat |
 | `models/BungalowModel` | table `bungalow` : `getAll`, `getById` |
 | `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer |
-| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) |
+| `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1, R3 et R4 ; `saison` donne le coefficient saisonnier R5 |
 
 ## Cas limites repérés (au moins 5)
 
@@ -38,6 +38,7 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | 10 | R4 | Séjour de 30 nuits pile | Accepté : « 30 nuits au plus », on refuse avec `> 30`, pas `>= 30` ; les nuits sont comptées avec `Dates::ecartJours` | 10 février -> 12 mars 2027 : accepté ; 10 février -> 13 mars : refus (31) |
 | 11 | R4 | Nombre d'adultes négatif envoyé à la main | Refusé avec `adultes < 1` (« au moins un adulte ») : `== 0` aurait laissé passer `-1` | `curl` Vanille -1 / 0 : refus |
 | 12 | R4 | Départ avant l'arrivée | Seul le refus d'ordre des dates s'affiche : le nombre de nuits est négatif, donc jamais au-delà de 30 | 10 février -> 1er janvier : un seul refus |
+| 13 | R5 | Bornes des saisons | Les dates de début et de fin sont incluses pour les saisons haute et moyenne ; le reste est basse | Tests de `saison()` aux bornes des périodes et au changement d'année |
 
 ## Table de décision de l'annulation
 

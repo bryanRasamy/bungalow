@@ -17,6 +17,9 @@ class DevisModel
     private const ENFANTS_PAR_PLACE = 2;
     private const NUITS_MAX = 30;
     private const ADULTES_MIN = 1;
+    private const SAISON_HAUTE = 150;
+    private const SAISON_MOYENNE = 120;
+    private const SAISON_BASSE = 100;
 
     private PDO $db;
 
@@ -39,6 +42,28 @@ class DevisModel
             $this->validerAdultes($demande),
             $this->validerCapacite($demande, $bungalow)
         );
+    }
+
+    public function saison(string $nuit): int
+    {
+        $jour = Dates::lire($nuit)->format('m-d');
+
+        if (
+            ($jour >= '07-15' && $jour <= '09-15')
+            || $jour >= '12-15'
+            || $jour <= '01-05'
+        ) {
+            return self::SAISON_HAUTE;
+        }
+
+        if (
+            ($jour >= '05-01' && $jour <= '07-14')
+            || ($jour >= '09-16' && $jour <= '11-30')
+        ) {
+            return self::SAISON_MOYENNE;
+        }
+
+        return self::SAISON_BASSE;
     }
 
     private function datesInexistantes(array $dates): array

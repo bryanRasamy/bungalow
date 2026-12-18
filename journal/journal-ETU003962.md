@@ -21,6 +21,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | 2 | 18/12 13h03 | 1 | Contrôleur de disponibilité (R2) | 26b074f | Route testée : bungalow disponible, conflit et date invalide | Contrôleur provisoire ; validations complètes à intégrer |
 | 3 | 18/12 13h07 | 1 | disponibilité (R2) | a3c87aa| Route testée : statut disponible et refus de conflit affichés | Statut du bungalow sélectionné mis en évidence sans modifier le style |
 | 4 | 18/12 13h32 | 1 | Refus d’un bungalow inconnu | 55eb793 | Requête avec id 999 refusée ; disponibilités et conflits encore corrects | Le contrôleur vérifie maintenant le bungalow avec `BungalowModel` |
+| 5 | 18/12 14h15 | 2 | Coefficient des saisons (R5) | | Bornes haute, moyenne et basse testées, y compris le passage d'année | `saison()` retourne 150, 120 ou 100 |
 
 
 
