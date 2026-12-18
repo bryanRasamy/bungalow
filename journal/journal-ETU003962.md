@@ -17,7 +17,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 1 | 18/12 12h55 | 1 | Modèle de disponibilité (R2) | | 7 cas en mémoire : chevauchements, bornes adjacentes, fermeture, annulation et id ignoré | Requête SQL unique avec paramètres liés |
+| 1 | 18/12 12h55 | 1 | Modèle de disponibilité (R2) | 402218d | 7 cas en mémoire : chevauchements, bornes adjacentes, fermeture, annulation et id ignoré | Requête SQL unique avec paramètres liés |
 | 2 | | | | | | |
 | 3 | | | | | | |
 
