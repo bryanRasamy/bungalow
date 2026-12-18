@@ -18,8 +18,10 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 1 | 18/12 12h55 | 1 | Modèle de disponibilité (R2) | 402218d | 7 cas en mémoire : chevauchements, bornes adjacentes, fermeture, annulation et id ignoré | Requête SQL unique avec paramètres liés |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 2 | 18/12 13h03 | 1 | Contrôleur de disponibilité (R2) | 26b074f | Route testée : bungalow disponible, conflit et date invalide | Contrôleur provisoire ; validations complètes à intégrer |
+| 3 | 18/12 13h07 | 1 | Affichage de la disponibilité (R2) | | Route testée : statut disponible et refus de conflit affichés | Statut du bungalow sélectionné mis en évidence sans modifier le style |
+
+
 
 ## Relectures croisées
 

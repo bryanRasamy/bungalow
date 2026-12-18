@@ -2,6 +2,17 @@
 $e = fn ($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
 $ar = fn ($n) => number_format((int) $n, 0, ',', ' ') . ' Ar';
 $s = $saisie;
+$disponibilite = null;
+$lignes = [];
+if ($resultat) {
+  foreach ($resultat['lignes'] ?? [] as [$libelle, $valeur]) {
+    if ($libelle === 'Disponibilité') {
+      $disponibilite = $valeur;
+    } else {
+      $lignes[] = [$libelle, $valeur];
+    }
+  }
+}
 ?><!doctype html>
 <html lang="fr">
 <head>
@@ -60,15 +71,18 @@ $s = $saisie;
 
 <?php if ($resultat): ?>
 <section>
-  <h2>Résultat</h2>
+  <h2>Disponibilité du bungalow sélectionné</h2>
+  <?php if ($disponibilite !== null): ?>
+    <p class="ok"><strong><?= $e($disponibilite) ?> pour les dates demandées.</strong></p>
+  <?php endif; ?>
   <?php if (!empty($resultat['erreurs'])): ?>
     <ul class="erreur">
       <?php foreach ($resultat['erreurs'] as $texte): ?><li><?= $e($texte) ?></li><?php endforeach; ?>
     </ul>
   <?php endif; ?>
-  <?php if (!empty($resultat['lignes'])): ?>
+  <?php if (!empty($lignes)): ?>
     <table>
-      <?php foreach ($resultat['lignes'] as [$libelle, $valeur]): ?>
+      <?php foreach ($lignes as [$libelle, $valeur]): ?>
         <tr><td><?= $e($libelle) ?></td><td class="n"><?= is_int($valeur) ? $ar($valeur) : $e($valeur) ?></td></tr>
       <?php endforeach; ?>
     </table>
