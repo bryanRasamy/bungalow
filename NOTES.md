@@ -38,9 +38,10 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | 10 | R4 | Séjour de 30 nuits pile | Accepté : « 30 nuits au plus », on refuse avec `> 30`, pas `>= 30` ; les nuits sont comptées avec `Dates::ecartJours` | 10 février -> 12 mars 2027 : accepté ; 10 février -> 13 mars : refus (31) |
 | 11 | R4 | Nombre d'adultes négatif envoyé à la main | Refusé avec `adultes < 1` (« au moins un adulte ») : `== 0` aurait laissé passer `-1` | `curl` Vanille -1 / 0 : refus |
 | 12 | R4 | Départ avant l'arrivée | Seul le refus d'ordre des dates s'affiche : le nombre de nuits est négatif, donc jamais au-delà de 30 | 10 février -> 1er janvier : un seul refus |
-| 13 | R5 | Bornes des saisons | Les dates de début et de fin sont incluses pour les saisons haute et moyenne ; le reste est basse | Tests de `saison()` aux bornes des périodes et au changement d'année |
-| 14 | R6 | Nuit du vendredi/samedi en haute saison | Les coefficients se multiplient et l'arrondi est fait à l'ariary avec des entiers | Test du vendredi 2027-07-16 et d'un prix de base qui produit un arrondi |
-| 15 | R7 | Séjour à cheval sur une période de durée minimale | On regarde toutes les nuits : 5 nuits si une nuit est du 24 décembre au 1er janvier, sinon 3 si une nuit est en haute saison, sinon 1 | Vérifications des seuils Noël/Nouvel An, haute saison et basse saison |
+| 13 | R2 | Réservation ou fermeture qui touche une seule borne | Les dates sont comparées en intervalles semi-ouverts : une réservation `CONFIRMEE` ou une fermeture bloque seulement si une nuit est commune ; une réservation `ANNULEE` ne bloque pas | 7 tests du modèle : chevauchements, bornes adjacentes, fermeture, annulation et id ignoré |
+| 14 | R5 | Bornes des saisons | Les dates de début et de fin sont incluses pour les saisons haute et moyenne ; le reste est basse | Tests de `saison()` aux bornes des périodes et au changement d'année |
+| 15 | R6 | Nuit du vendredi/samedi en haute saison | Les coefficients se multiplient et l'arrondi est fait à l'ariary avec des entiers | Test du vendredi 2027-07-16 et d'un prix de base qui produit un arrondi |
+| 16 | R7 | Séjour à cheval sur une période de durée minimale | On regarde toutes les nuits : 5 nuits si une nuit est du 24 décembre au 1er janvier, sinon 3 si une nuit est en haute saison, sinon 1 | Vérifications des seuils Noël/Nouvel An, haute saison et basse saison |
 
 ## Table de décision de l'annulation
 
