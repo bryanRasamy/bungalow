@@ -1,8 +1,8 @@
 # Journal de bord individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** RAJERISON Hasinirina
+**Numéro étudiant :** ETU003962
+**Binôme avec :** RASAMIARAMANANA Herilalaina Roddy Bryan (ETU004018)
 
 ## Mode d'emploi
 
@@ -17,8 +17,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
-| 1 | | | | | | |
+| 1 | 18/12 12h55 | 1 | Modèle de disponibilité (R2) | | 7 cas en mémoire : chevauchements, bornes adjacentes, fermeture, annulation et id ignoré | Requête SQL unique avec paramètres liés |
 | 2 | | | | | | |
 | 3 | | | | | | |
 

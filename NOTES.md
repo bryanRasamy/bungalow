@@ -1,19 +1,23 @@
 # Notes du binôme
 
-**Binôme :** Prénom NOM (A) et Prénom NOM (B)
-**Groupe / classe :**
+**Binôme :** Herilalaina Roddy Bryan RASAMIARAMANANA (A) et Hasinirina RAJERISON (B)
+**Groupe / classe :** S5 Grp B
 
 ## Répartition du travail
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | | |
+| 1 | | Disponibilite (R2) |
 | 2 | | |
 | 3 | | |
 
 ## Architecture choisie
 
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
+
+| Classe | Rôle |
+|---|---|
+| `Bungalows\models\ReservationModel` | Compte les réservations confirmées et les fermetures qui chevauchent une demande (R2). |
 
 ## Cas limites repérés (au moins 5)
 
