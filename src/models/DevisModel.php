@@ -15,6 +15,8 @@ class DevisModel
     ];
 
     private const ENFANTS_PAR_PLACE = 2;
+    private const NUITS_MAX = 30;
+    private const ADULTES_MIN = 1;
 
     private PDO $db;
 
@@ -33,6 +35,8 @@ class DevisModel
 
         return array_merge(
             $this->datesIncoherentes($demande, $jour),
+            $this->validerDuree($demande),
+            $this->validerAdultes($demande),
             $this->validerCapacite($demande, $bungalow)
         );
     }
@@ -63,6 +67,23 @@ class DevisModel
         }
 
         return $erreurs;
+    }
+
+    private function validerDuree(array $demande): array
+    {
+        $nuits = Dates::ecartJours($demande['arrivee'], $demande['depart']);
+        if ($nuits > self::NUITS_MAX) {
+            return ['Le séjour dépasse ' . self::NUITS_MAX . ' nuits (' . $nuits . ' demandées).'];
+        }
+        return [];
+    }
+
+    private function validerAdultes(array $demande): array
+    {
+        if ($demande['adultes'] < self::ADULTES_MIN) {
+            return ['Il faut au moins un adulte.'];
+        }
+        return [];
     }
 
     private function places(array $demande): int
