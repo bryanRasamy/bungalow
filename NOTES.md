@@ -9,6 +9,7 @@
 |---|---|---|
 | 1 | Validation de la demande (R1, R3, R4) | Disponibilité (R2) |
 | 2 | Remises, taxe, acompte (R8 à R12) | Saisons, week-end, séjour minimal (R5 à R7) |
+| 3 | Réservation sûre (R9, R15) | Annulation (R13, R14) |
 | 3 | |  Annulation (R13, R14 )|
 
 ## Architecture choisie
@@ -18,8 +19,10 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | Classe | Rôle |
 |---|---|
 | `controllers/DevisController` | `POST /devis` : lit la demande et cherche le bungalow ; contrôle la demande (`validerDemande`, R1, R3, R4) ; si elle est valide, contrôle le séjour minimal (R7) et la disponibilité (R2), affichés ensemble ; sinon compte les séjours terminés et affiche le devis calculé par `DevisModel::calculer` |
+| `controllers/ReservationController` | `POST /reserver` : refait tous les contrôles et le calcul du devis, puis appelle `ReservationModel::reserver` ; affiche le numéro de la réservation et l'acompte versé, ou les refus |
 | `models/BungalowModel` | table `bungalow` : `getAll`, `getById` |
-| `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer ; `compterSejoursTermines` compte les séjours terminés d'un client par son courriel (R9) |
+| `models/ReservationModel` | table `reservation` + `fermeture` : `compterConflits` compte en une requête les réservations `CONFIRMEE` et les fermetures qui ont au moins une nuit en commun avec la demande (R2), avec un id à ignorer ; `compterSejoursTermines` compte les séjours terminés d'un client par son courriel (R9) ; `validerClient` exige un nom et un courriel valide pour réserver ; `reserver` vérifie la disponibilité et enregistre dans une seule transaction `BEGIN IMMEDIATE` (R15) ; `save` insère la réservation |
+| `concurrence.php` | Preuve de concurrence : deux connexions sur une base de test ; sans verrou, double réservation ; avec `reserver`, la seconde demande est refusée |
 | `models/DevisModel` | règles du devis ; `validerDemande` regroupe R1 (dates), R3 (capacité) et R4 (durée, adulte) ; `saison` donne le coefficient R5 ; `prixNuit` calcule le prix saisonnier et week-end R6 ; `sejourMinimal` vérifie la durée minimale R7 ; `remiseDuree` donne le pourcentage de remise de longue durée (R8) ; `contientHauteSaison` dit si au moins une nuit est en haute saison ; `remiseFidelite` donne le pourcentage de fidélité, 0 en haute saison (R9) ; `choisirRemise` garde la plus forte des deux et calcule son montant (R10) ; `taxe` calcule la taxe de séjour (R11) ; `acompte` calcule l'acompte versé en ligne (R12) ; `calculer` assemble le devis : prix de chaque nuit, sous-total, remise, net, taxe, total, acompte, détail nuit par nuit |
 | `controllers/ReservationController` | `POST /annuler/@id` : récupère la date du jour, appelle `ReservationModel::annuler` et affiche le refus ou les montants R13/R14 |
 
@@ -55,6 +58,9 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 | 26 | R12 | Arrivée dans 7 jours pile | 30 % du net : « moins de 7 jours » ne comprend pas 7 ; le net entier est exigé à partir de 6 jours (et le jour même) | Arrivée le 25 décembre, date du jour 18 décembre : 184 000 sur 612 000 ; le 24 : 612 000 |
 | 27 | R12 | 30 % du net qui n'est pas un nombre entier | Un seul arrondi, directement au millier supérieur : `intdiv(net × 30 + 99 999, 100 000) × 1 000` ; un montant déjà rond ne bouge pas | Net 3 333 (999,9) : 1 000 ; net 3 334 (1 000,2) : 2 000 ; exemple E (405 000 pile) : 405 000 |
 | 28 | R12 | Petit net dont 30 % arrondi au millier dépasse le net | Acompte plafonné au net avec `min` | Net 500 : acompte 500 au lieu de 1 000 |
+| 29 | R15 | Exception pendant la réservation (erreur SQL, base verrouillée) | `ROLLBACK` dans le `catch`, puis l'exception est relancée : la transaction est toujours fermée. `BEGIN IMMEDIATE` est avant le `try` : s'il échoue, aucune transaction n'est ouverte, donc rien à annuler | `concurrence.php` (b) : le client 2 reçoit « database is locked », puis réussit à rappeler `reserver` sans transaction restée ouverte |
+| 30 | R15 | Même séjour réservé deux fois de suite | Le second est refusé : la disponibilité est revérifiée dans la transaction, pas reprise du devis | Vanille 4 → 7 février réservé, puis redemandé : « pas disponible » |
+| 31 | R15 | Réservation sans nom ou avec un courriel invalide | Refusée : sans courriel, on ne retrouve pas le client ni ses séjours (R9) ; le devis, lui, reste possible pour un client inconnu | `curl` avec `nom_client` vide et `email=pas-un-courriel` : refus |
 | 29 | R13 | Annulation hors haute saison 14, 7 et 2 jours avant | Les bornes incluses donnent 0 %, 30 %, 70 % puis 100 % : `>=` doit être utilisé du palier le plus élevé au plus bas | Rakoto : 27 décembre 0 %, 3 janvier 30 %, 5 janvier 70 % |
 | 30 | R14 | Même arrivée en haute saison | Les seuils sont doublés : 28, 14 et 4 jours avant | Vanille : 13 juillet 0 %, 28 juillet 70 %, 7 août 100 % |
 | 31 | R13 | Annulation à la date du départ ou après | Refus : on ne calcule aucune pénalité lorsque la réservation est déjà terminée | Annulation au départ : refus |
@@ -86,6 +92,18 @@ Routes dans `public/index.php`, une ligne chacune. Classes dans `src/` : un cont
 3. « Non applicable » (R9) : la remise de fidélité n'existe pas pour ce séjour, quelles que soient les autres remises. Dans l'exemple E, une nuit est en haute saison, donc la fidélité vaut 0 % alors que Faly a 5 séjours terminés ; même sans aucune autre remise, il ne l'aurait pas. « Non cumulable » (R10) : la remise de fidélité **existe** (8 % pour Faly dans l'exemple C), mais on ne garde qu'une seule remise, la plus forte. La longue durée (10 %) l'emporte, la fidélité est écartée. Si la remise de durée n'existait pas, c'est la fidélité qui s'appliquerait.
 
 4. La taxe n'est comptée que sur les 7 premières nuits du séjour (R11). Dans l'exemple F, il y a 2 adultes et 14 nuits, mais seulement 7 nuits taxées : 2 × 7 × 2 000 = 28 000 Ar. Les 7 nuits suivantes ne paient pas de taxe, et les enfants n'en paient jamais.
+5. 
+6. 
+7. Séquence qui produit une double réservation, avec deux clients sur la même période :
+
+   | Instant | Client 1 | Client 2 |
+   |---|---|---|
+   | 1 | compte les conflits : 0 | |
+   | 2 | | compte les conflits : 0 |
+   | 3 | insère sa réservation | |
+   | 4 | | insère sa réservation |
+
+   Chacun a vérifié avant que l'autre insère : les deux vérifications sont justes au moment où elles sont faites, mais périmées au moment de l'insertion. `BEGIN IMMEDIATE` prend le verrou d'écriture **avant** la vérification. Le client 2 ne peut pas commencer sa propre transaction tant que le client 1 n'a pas fait `COMMIT` ou `ROLLBACK` : il attend, ou il est refusé (« database is locked »). Quand il passe enfin, sa vérification voit la réservation du client 1 et il est refusé. Avec un `BEGIN` simple, le verrou ne serait pris qu'à l'`INSERT`, après la vérification : le problème resterait. Démontré par `concurrence.php`.
 
 ## Bogue le plus instructif
 
